@@ -21,14 +21,22 @@ class DataPaths:
     """
 
     root: Path = GENNIE_ROOT
-    data_dir: Path = Path(os.environ.get("GENNIE_DATA_DIR", str(GENNIE_ROOT / "data")))
+    data_dir: Path = Path(
+        os.environ.get("GENNIE_DATA_DIR", str(GENNIE_ROOT / "data"))
+    )
     model_path: Path = Path(
         os.environ.get(
             "GENNIE_MODEL_PATH",
-            str(GENNIE_ROOT / "model-parameters" / "gennie_trappist1_prism_v1.pt"),
+            str(
+                GENNIE_ROOT
+                / "model-parameters"
+                / "gennie_trappist1_prism_v1.pt"
+            ),
         )
     )
-    output_dir: Path = Path(os.environ.get("GENNIE_OUTPUT_DIR", str(GENNIE_ROOT / "outputs")))
+    output_dir: Path = Path(
+        os.environ.get("GENNIE_OUTPUT_DIR", str(GENNIE_ROOT / "outputs"))
+    )
 
     @property
     def configs_dir(self) -> Path:

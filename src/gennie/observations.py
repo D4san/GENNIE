@@ -45,7 +45,9 @@ def _read_espinoza_visit_txt(
             continue
         fields = line.split()
         if len(fields) != 5:
-            raise ValueError(f"Expected 5 columns in {path}, found {len(fields)}.")
+            raise ValueError(
+                f"Expected 5 columns in {path}, found {len(fields)}."
+            )
         vals = [float(item) for item in fields]
         if not all(np.isfinite(vals)):
             n_nonfinite += 1
@@ -103,7 +105,9 @@ def load_trappist1e_dreams(
                 f"Missing TRAPPIST-1e visit file: {fpath}. "
                 "Verify that `data/observations/trappist-1e/` is complete."
             )
-        wl_i, lo_i, hi_i, d_ppm, err_ppm, n_nan = _read_espinoza_visit_txt(fpath)
+        wl_i, lo_i, hi_i, d_ppm, err_ppm, n_nan = _read_espinoza_visit_txt(
+            fpath
+        )
         edges_i = build_contiguous_edges(lo_i, hi_i)
         if wl_ref is None:
             wl_ref = wl_i
@@ -111,7 +115,9 @@ def load_trappist1e_dreams(
         elif not np.allclose(wl_i, wl_ref, atol=1e-6) or not np.allclose(
             edges_i, edges_ref, atol=1e-6
         ):
-            raise ValueError(f"Wavelength grid in {fname} does not match Visit 1.")
+            raise ValueError(
+                f"Wavelength grid in {fname} does not match Visit 1."
+            )
 
         y_ppm_list.append(d_ppm)
         yerr_ppm_list.append(err_ppm)
@@ -144,21 +150,33 @@ def load_trappist1e_dreams(
     }
 
     if include_gp_benchmark:
-        comb_path = gp_dir / "tspectra_decontaminated_corrected_flat_JWST-CLR-R10000.txt"
+        comb_path = (
+            gp_dir
+            / "tspectra_decontaminated_corrected_flat_JWST-CLR-R10000.txt"
+        )
         if comb_path.exists():
             comb_arr = np.loadtxt(comb_path, dtype=np.float64)
             if comb_arr.shape != (wl_ref.size, 3):
-                raise ValueError(f"Unexpected shape in {comb_path}: {comb_arr.shape}.")
+                raise ValueError(
+                    f"Unexpected shape in {comb_path}: {comb_arr.shape}."
+                )
             result["gp_comb_wl_um"] = comb_arr[:, 0]
             result["gp_comb_rel_ppm"] = comb_arr[:, 1]
             result["gp_comb_err_ppm"] = comb_arr[:, 2]
             result["has_gp_benchmark"] = True
 
         gp_prefix = (
-            "data_multi_visit_espinoza_gp_FLATLINE-FLATLINEatmosphere_george_binned_posterior"
+            "data_multi_visit_espinoza_gp_"
+            "FLATLINE-FLATLINEatmosphere_george_binned_posterior"
         )
-        c_paths = [gp_dir / f"{gp_prefix}_contamination{v}.npy" for v in ("1", "2", "3", "4")]
-        s_paths = [gp_dir / f"{gp_prefix}_spectrum{v}.npy" for v in ("1", "2", "3", "4")]
+        c_paths = [
+            gp_dir / f"{gp_prefix}_contamination{v}.npy"
+            for v in ("1", "2", "3", "4")
+        ]
+        s_paths = [
+            gp_dir / f"{gp_prefix}_spectrum{v}.npy"
+            for v in ("1", "2", "3", "4")
+        ]
         if all(p.exists() for p in c_paths + s_paths):
             contam_all = np.stack([np.load(p) for p in c_paths], axis=0)
             spec_all = np.stack([np.load(p) for p in s_paths], axis=0)
@@ -184,8 +202,17 @@ def load_trappist1e_dreams(
     return result
 
 
-def load_trappist1d_piaulet2025(csv_path: Path | str | None = None) -> dict[str, Any]:
-    """Load the 2 NIRSpec/PRISM visits of TRAPPIST-1d (Piaulet-Ghorayeb+25 Table B2)."""
+def load_trappist1d_piaulet2025(
+    csv_path: Path | str | None = None,
+) -> dict[str, Any]:
+    """Load the two TRAPPIST-1d visits from Piaulet-Ghorayeb et al. (2025).
+
+    csv_path selects a replacement Table B2 file; None uses the packaged data.
+    The dictionary contains wavelength centers and edges in um, depths and
+    asymmetric errors in ppm, and a symmetric error obtained by averaging the
+    upper and lower errors. Visit arrays have shape (2, N). Reference depths,
+    dates and file provenance are included.
+    """
     path = (
         Path(csv_path)
         if csv_path is not None
@@ -214,17 +241,35 @@ def load_trappist1d_piaulet2025(csv_path: Path | str | None = None) -> dict[str,
     y_ppm_list, sp_list, sm_list = [], [], []
 
     for vid in visit_ids:
-        rows = sorted(visits_raw[vid], key=lambda r: float(r["wavelength_min_um"]))
-        lo = np.array([float(r["wavelength_min_um"]) for r in rows], dtype=np.float64)
-        hi = np.array([float(r["wavelength_max_um"]) for r in rows], dtype=np.float64)
+        rows = sorted(
+            visits_raw[vid], key=lambda r: float(r["wavelength_min_um"])
+        )
+        lo = np.array(
+            [float(r["wavelength_min_um"]) for r in rows], dtype=np.float64
+        )
+        hi = np.array(
+            [float(r["wavelength_max_um"]) for r in rows], dtype=np.float64
+        )
         if lo_ref is None:
             lo_ref, hi_ref = lo, hi
-        elif not np.allclose(lo, lo_ref, atol=1e-6) or not np.allclose(hi, hi_ref, atol=1e-6):
+        elif not np.allclose(lo, lo_ref, atol=1e-6) or not np.allclose(
+            hi, hi_ref, atol=1e-6
+        ):
             raise ValueError(f"Mismatched bin edges in TRAPPIST-1d {vid}.")
         dates.append(str(rows[0]["visit_date"]))
-        y_ppm_list.append(np.array([float(r["depth_ppm"]) for r in rows], dtype=np.float64))
-        sp_list.append(np.array([float(r["sigma_plus_ppm"]) for r in rows], dtype=np.float64))
-        sm_list.append(np.array([float(r["sigma_minus_ppm"]) for r in rows], dtype=np.float64))
+        y_ppm_list.append(
+            np.array([float(r["depth_ppm"]) for r in rows], dtype=np.float64)
+        )
+        sp_list.append(
+            np.array(
+                [float(r["sigma_plus_ppm"]) for r in rows], dtype=np.float64
+            )
+        )
+        sm_list.append(
+            np.array(
+                [float(r["sigma_minus_ppm"]) for r in rows], dtype=np.float64
+            )
+        )
 
     assert lo_ref is not None and hi_ref is not None
     edges = build_contiguous_edges(lo_ref, hi_ref)
@@ -232,6 +277,7 @@ def load_trappist1d_piaulet2025(csv_path: Path | str | None = None) -> dict[str,
     y_ppm = np.vstack(y_ppm_list)
     sig_plus = np.vstack(sp_list)
     sig_minus = np.vstack(sm_list)
+    # GENNIE accepts one uncertainty per bin; retain both published sides.
     sig_sym = 0.5 * (sig_plus + sig_minus)
     sig_max = np.maximum(sig_plus, sig_minus)
     d_ref, sigma_d_ref, _ = planet_catalog_depth_and_sigma("d")
@@ -259,7 +305,14 @@ def load_trappist1bc_rathcke2025(
     planet: str,
     txt_path: Path | str | None = None,
 ) -> dict[str, Any]:
-    """Load the back-to-back JWST/NIRSpec PRISM spectrum of TRAPPIST-1b or 1c."""
+    """Load the back-to-back TRAPPIST-1b or 1c spectrum from Rathcke et al.
+
+    planet selects b or c; txt_path optionally overrides the packaged file.
+    The dictionary contains wavelength centers and inferred contiguous edges
+    in um, depth and error arrays of shape (1, N) in ppm, catalog reference
+    depth and its error, and source provenance. When two error columns exist,
+    their mean is used. Input depths stored as fractions are converted to ppm.
+    """
     p_key = planet.strip().lower()
     if p_key not in ("b", "c"):
         raise ValueError(f"Invalid planet {planet!r}; expected 'b' or 'c'.")
@@ -278,16 +331,22 @@ def load_trappist1bc_rathcke2025(
 
     rows = np.loadtxt(path, dtype=np.float64, delimiter=",")
     if rows.ndim != 2 or rows.shape[1] < 3:
-        raise ValueError(f"Expected >= 3 numeric columns in {path}, found shape {rows.shape}.")
+        raise ValueError(
+            f"Expected >= 3 numeric columns in {path}, "
+            f"found shape {rows.shape}."
+        )
     rows = rows[np.argsort(rows[:, 0])]
     wl_um = rows[:, 0]
     y_ppm = rows[:, 1]
-    err_ppm = 0.5 * (rows[:, 2] + rows[:, 3]) if rows.shape[1] >= 4 else rows[:, 2]
+    err_ppm = (
+        0.5 * (rows[:, 2] + rows[:, 3]) if rows.shape[1] >= 4 else rows[:, 2]
+    )
     if np.median(np.abs(y_ppm)) < 1.0:
         # Convert dimensionless depths to ppm when files are stored as (R_p/R_*)^2.
         y_ppm = y_ppm * 1e6
         err_ppm = err_ppm * 1e6
 
+    # The published file provides centers; infer the missing bin boundaries.
     edges = edges_from_centers(wl_um)
     d_ref, sigma_d_ref, _ = planet_catalog_depth_and_sigma(p_key)
     return {
@@ -310,7 +369,12 @@ def combine_two_visits(
     y_2xn: np.ndarray,
     err_2xn: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Return equal-weighted and inverse-variance-weighted 2-visit combinations."""
+    """Combine two visits using equal and inverse-variance weights.
+
+    y_2xn and err_2xn have shape (2, N) and use the same units. Return four
+    arrays (N,): equal-weighted values and errors, then inverse-variance values
+    and errors. The error expressions treat visits as independent.
+    """
     y = np.asarray(y_2xn, dtype=np.float64)
     e = np.maximum(np.asarray(err_2xn, dtype=np.float64), 1e-12)
     y_eq = 0.5 * (y[0] + y[1])
@@ -326,7 +390,13 @@ def compute_intervisit_metrics(
     err_2xn: np.ndarray,
     wl_um: np.ndarray,
 ) -> dict[str, float]:
-    """Compute inter-visit difference statistics between Visit 2 and Visit 1."""
+    """Compute Visit 2 minus Visit 1 statistics for two spectra.
+
+    y_2xn and err_2xn are depths and errors in ppm with shape (2, N); wl_um
+    contains the N wavelength centers. Return the weighted mean difference,
+    unweighted mean below 1 um, reduced chi-square against zero and its
+    p-value. Difference errors are combined in quadrature across visits.
+    """
     diff = np.asarray(y_2xn[1] - y_2xn[0], dtype=np.float64)
     sig = np.maximum(np.sqrt(err_2xn[0] ** 2 + err_2xn[1] ** 2), 1e-12)
     w = 1.0 / (sig**2)
@@ -336,7 +406,9 @@ def compute_intervisit_metrics(
     blue_mask = np.asarray(wl_um, dtype=np.float64) < 1.0
     return {
         "weighted_mean_v2_minus_v1_ppm": mean_diff,
-        "blue_mean_v2_minus_v1_ppm": float(np.mean(diff[blue_mask])) if np.any(blue_mask) else 0.0,
+        "blue_mean_v2_minus_v1_ppm": (
+            float(np.mean(diff[blue_mask])) if np.any(blue_mask) else 0.0
+        ),
         "chi2_nu_zero": chi2_zero / max(dof, 1),
         "p_value_zero": float(chi2.sf(chi2_zero, dof)),
     }
@@ -355,6 +427,8 @@ def compute_binning_scatter_ppm(
         if n_groups < 2:
             out.append(float("nan"))
             continue
-        reshaped = arr[: n_groups * m_int].reshape(n_groups, m_int).mean(axis=1)
+        reshaped = (
+            arr[: n_groups * m_int].reshape(n_groups, m_int).mean(axis=1)
+        )
         out.append(float(np.std(reshaped, ddof=1)))
     return np.asarray(out, dtype=np.float64)

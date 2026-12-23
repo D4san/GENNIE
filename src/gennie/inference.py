@@ -9,7 +9,12 @@ from typing import Any
 import numpy as np
 import torch
 
-from .architecture import GENNIENet, load_gennie_model, predict_with_uncertainty, prepare_tokens
+from .architecture import (
+    GENNIENet,
+    load_gennie_model,
+    predict_with_uncertainty,
+    prepare_tokens,
+)
 from .catalog import WL_BOUNDS_UM_DEFAULT
 from .operators import (
     build_log_grid,
@@ -29,6 +34,43 @@ class DecontaminationResult:
     contamination factors are dimensionless. ``c_ppm`` is the primary science
     product on native observational bins, while ``p_hat_500_ppm`` is an
     auxiliary diagnostic reconstruction.
+
+    J is the number of visits and N the number of observed bins. Wavelengths
+    are in micrometers. Per-visit spectra have shape (J, N); combined spectra
+    have shape (N,).
+
+    Attributes
+    ----------
+    wl_um, edges_um, wl_500_um : np.ndarray
+        Observed centers and edges and internal 500-bin centers. Edges have
+        shape (N + 1,) for contiguous bins or (N, 2) for individual bounds.
+    y_obs_ppm, y_err_ppm : np.ndarray
+        Observed depths and instrumental 1-sigma errors, shape (J, N).
+    d_ref_ppm, sigma_d_ref_ppm : float
+        Reference transit depth and its catalog uncertainty, in ppm.
+    c_ppm : np.ndarray
+        Corrected depth per visit on the observed bins, shape (J, N).
+    sigma_c_inst_ppm, sigma_c_tot_ppm : np.ndarray
+        Instrumental and total marginal errors for each corrected visit.
+    c_combined_ppm : np.ndarray
+        Corrected visits combined using total-error inverse-variance weights.
+    sigma_c_combined_inst_ppm, sigma_c_combined_tot_ppm : np.ndarray
+        Combined errors calculated with instrumental and total weights,
+        respectively. The combined central spectrum uses total weights.
+    eps_eff : np.ndarray
+        Effective stellar factor per visit and observed bin, shape (J, N).
+    sigma_eps_eff_epi, sigma_eps_eff_ale, sigma_eps_eff_tot : np.ndarray
+        Epistemic, aleatoric and total marginal errors on the effective factor.
+    eps_500, sigma_eps_500_tot : np.ndarray
+        Stellar factors and total errors on the internal grid, shape (J, 500).
+    b_hat_ppm, sigma_b_ppm : np.ndarray
+        Additive offset and total error per visit, shape (J,).
+    p_hat_500_ppm, sigma_p_500_ppm : np.ndarray
+        Auxiliary planetary reconstruction and its marginal error, (500,).
+    flat_visits_raw, flat_visits_tot : list[dict[str, float]]
+        Flat-spectrum statistics for raw and corrected individual visits.
+    flat_combined_raw, flat_combined_tot : dict[str, float]
+        Corresponding statistics for combined raw and corrected spectra.
     """
 
     wl_um: np.ndarray
@@ -62,8 +104,9 @@ class DecontaminationResult:
     def format_summary(self) -> str:
         """Return a concise, human-readable summary table of per-visit statistics."""
         lines = [
-            f"GENNIE decontamination summary ({self.y_obs_ppm.shape[0]} visit(s) x "
-            f"{self.y_obs_ppm.shape[1]} bins | D_ref = {self.d_ref_ppm:.1f} +/- "
+            f"GENNIE decontamination summary ({self.y_obs_ppm.shape[0]} "
+            f"visit(s) x {self.y_obs_ppm.shape[1]} bins | "
+            f"D_ref = {self.d_ref_ppm:.1f} +/- "
             f"{self.sigma_d_ref_ppm:.1f} ppm)",
             "Visit | Raw mean [ppm] | Raw chi2_nu | b_hat [ppm] | Corr mean [ppm] "
             "| Corr chi2_nu (p)",
@@ -73,7 +116,8 @@ class DecontaminationResult:
             r_st = self.flat_visits_raw[v_idx]
             c_st = self.flat_visits_tot[v_idx]
             lines.append(
-                f"  V{v_idx + 1:<2d} | {r_st['mean_ppm']:14.1f} | {r_st['chi2_nu']:11.2f} | "
+                f"  V{v_idx + 1:<2d} | {r_st['mean_ppm']:14.1f} | "
+                f"{r_st['chi2_nu']:11.2f} | "
                 f"{self.b_hat_ppm[v_idx]:+11.1f} | {c_st['mean_ppm']:15.1f} | "
                 f"{c_st['chi2_nu']:6.2f} ({c_st['p_value']:.3f})"
             )
@@ -81,8 +125,10 @@ class DecontaminationResult:
         cr = self.flat_combined_raw
         ct = self.flat_combined_tot
         lines.append(
-            f" Comb | {cr['mean_ppm']:14.1f} | {cr['chi2_nu']:11.2f} | {'--':>11s} | "
-            f"{ct['mean_ppm']:15.1f} | {ct['chi2_nu']:6.2f} ({ct['p_value']:.3f})"
+            f" Comb | {cr['mean_ppm']:14.1f} | "
+            f"{cr['chi2_nu']:11.2f} | {'--':>11s} | "
+            f"{ct['mean_ppm']:15.1f} | "
+            f"{ct['chi2_nu']:6.2f} ({ct['p_value']:.3f})"
         )
         return "\n".join(lines)
 
@@ -96,6 +142,11 @@ class DecontaminationResult:
 
         Columns written (whitespace-separated):
         ``wavelength_um  half_width_um  transit_depth_fraction  error_fraction``.
+
+        output_path is the destination; parent directories are created as
+        needed. With use_total_error=True, export the total marginal error;
+        otherwise export the instrumental-only combined error. Return the
+        path to the written file.
         """
         out = Path(output_path)
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -106,7 +157,9 @@ class DecontaminationResult:
             else 0.5 * np.diff(edges)
         )
         err_ppm = (
-            self.sigma_c_combined_tot_ppm if use_total_error else self.sigma_c_combined_inst_ppm
+            self.sigma_c_combined_tot_ppm
+            if use_total_error
+            else self.sigma_c_combined_inst_ppm
         )
         table = np.column_stack(
             [
@@ -116,9 +169,12 @@ class DecontaminationResult:
                 err_ppm * 1e-6,
             ]
         )
-        err_kind = "total propagated" if use_total_error else "instrumental scaled"
+        err_kind = (
+            "total propagated" if use_total_error else "instrumental scaled"
+        )
         header = (
-            f"GENNIE combined spectrum ({self.y_obs_ppm.shape[0]} visits, {err_kind} 1-sigma)\n"
+            f"GENNIE combined spectrum ({self.y_obs_ppm.shape[0]} visits, "
+            f"{err_kind} 1-sigma)\n"
             f"Columns: wavelength_um  half_width_um  transit_depth  error"
         )
         np.savetxt(out, table, fmt="%.8e", header=header, comments="# ")
@@ -144,7 +200,11 @@ def load_gennie(
     tuple[GENNIENet, dict[str, Any], dict[str, Any]]
         ``(model, stats, checkpoint_metadata)`` with the model in ``.eval()`` mode.
     """
-    path = Path(checkpoint_path) if checkpoint_path is not None else DEFAULT_PATHS.model_path
+    path = (
+        Path(checkpoint_path)
+        if checkpoint_path is not None
+        else DEFAULT_PATHS.model_path
+    )
     model, stats, ck = load_gennie_model(path, device=device)
     meta = {
         "checkpoint_path": str(path),
@@ -170,7 +230,9 @@ def _resolve_edges_um(
     if bin_bounds_um is not None:
         arr = np.asarray(bin_bounds_um, dtype=np.float64)
         if arr.shape != (n_bins, 2) or np.any(arr[:, 1] <= arr[:, 0]):
-            raise ValueError("bin_bounds_um must have shape (N, 2) with hi > lo.")
+            raise ValueError(
+                "bin_bounds_um must have shape (N, 2) with hi > lo."
+            )
         return arr
     if edges_um is not None:
         arr = np.asarray(edges_um, dtype=np.float64)
@@ -186,7 +248,9 @@ def _resolve_edges_um(
     if dlam_um is not None:
         w = np.asarray(dlam_um, dtype=np.float64)
         if w.shape != (n_bins,) or np.any(w <= 0.0):
-            raise ValueError("dlam_um must have shape (N,) with positive widths.")
+            raise ValueError(
+                "dlam_um must have shape (N,) with positive widths."
+            )
         return np.column_stack([wl_um - 0.5 * w, wl_um + 0.5 * w])
     return edges_from_centers(wl_um)
 
@@ -248,28 +312,44 @@ def decontaminate_campaign(
         Per-visit and combined decontaminated spectra, effective chromatic factors,
         additive offsets, auxiliary planetary reconstruction, and flat-baseline stats.
     """
-    wl = np.asarray(wl_um, dtype=np.float64)
+    wl: np.ndarray = np.asarray(wl_um, dtype=np.float64)
     if wl.ndim != 1 or wl.size < 2 or np.any(np.diff(wl) <= 0.0):
-        raise ValueError("wl_um must be 1D with at least 2 strictly increasing values.")
+        raise ValueError(
+            "wl_um must be 1D with at least 2 strictly increasing values."
+        )
 
-    y_arr = np.asarray(y_ppm, dtype=np.float64)
-    e_arr = np.asarray(yerr_ppm, dtype=np.float64)
+    y_arr: np.ndarray = np.asarray(y_ppm, dtype=np.float64)
+    e_arr: np.ndarray = np.asarray(yerr_ppm, dtype=np.float64)
     if y_arr.ndim == 1:
         y_arr = y_arr[None, :]
     if e_arr.ndim == 1:
         e_arr = e_arr[None, :]
     if y_arr.shape != e_arr.shape or y_arr.shape[1] != wl.size:
-        raise ValueError("y_ppm and yerr_ppm must have matching shape (N,) or (J, N).")
-    if not np.isfinite(y_arr).all() or not np.isfinite(e_arr).all() or np.any(e_arr < 0.0):
-        raise ValueError("y_ppm and yerr_ppm must be finite with non-negative uncertainties.")
+        raise ValueError(
+            "y_ppm and yerr_ppm must have matching shape (N,) or (J, N)."
+        )
+    if (
+        not np.isfinite(y_arr).all()
+        or not np.isfinite(e_arr).all()
+        or np.any(e_arr < 0.0)
+    ):
+        raise ValueError(
+            "y_ppm and yerr_ppm must be finite with non-negative uncertainties."
+        )
     if float(d_ref_ppm) <= 0.0 or float(sigma_d_ref_ppm) < 0.0:
-        raise ValueError("d_ref_ppm must be positive and sigma_d_ref_ppm must be non-negative.")
+        raise ValueError(
+            "d_ref_ppm must be positive and sigma_d_ref_ppm must be non-negative."
+        )
 
-    edges = _resolve_edges_um(wl, edges_um=edges_um, dlam_um=dlam_um, bin_bounds_um=bin_bounds_um)
+    # Map the model's internal wavelength grid onto the observed bin edges.
+    edges = _resolve_edges_um(
+        wl, edges_um=edges_um, dlam_um=dlam_um, bin_bounds_um=bin_bounds_um
+    )
     wl_500, edges_500 = build_log_grid(500, WL_BOUNDS_UM_DEFAULT)
     rebin_np = build_rebin_matrix(edges_500, edges)
 
     dev = next(model.parameters()).device
+    # The network works in transit-depth fractions, while the API uses ppm.
     y_frac = y_arr * 1e-6
     e_frac = e_arr * 1e-6
     d_ref_frac = float(d_ref_ppm) * 1e-6
@@ -294,23 +374,28 @@ def decontaminate_campaign(
         u_ref=torch.as_tensor(u_ref, dtype=torch.float32, device=dev),
         d_ref=d_ref_frac,
         sigma_d_ref=sigma_d_ref_frac,
-        rebin_matrix=torch.as_tensor(rebin_np, dtype=torch.float32, device=dev),
+        rebin_matrix=torch.as_tensor(
+            rebin_np, dtype=torch.float32, device=dev
+        ),
         n_mc_epistemic=int(n_mc_epistemic),
         n_mc_aleatoric=int(n_mc_aleatoric),
         propagate_dref_uncertainty=bool(propagate_dref_uncertainty),
         seed=int(seed),
     )
 
-    c_ppm = unc["c_nativo"][0].detach().cpu().numpy() * 1e6
-    sig_ci_ppm = unc["sigma_c_inst"][0].detach().cpu().numpy() * 1e6
-    sig_ct_ppm = unc["sigma_c_tot"][0].detach().cpu().numpy() * 1e6
-    eps_eff = unc["eps_eff_n"][0].detach().cpu().numpy()
+    # Remove the single campaign batch dimension and return depths in ppm.
+    c_ppm: np.ndarray = unc["c_nativo"][0].detach().cpu().numpy() * 1e6
+    sig_ci_ppm: np.ndarray = (
+        unc["sigma_c_inst"][0].detach().cpu().numpy() * 1e6
+    )
+    sig_ct_ppm: np.ndarray = unc["sigma_c_tot"][0].detach().cpu().numpy() * 1e6
+    eps_eff: np.ndarray = unc["eps_eff_n"][0].detach().cpu().numpy()
     sig_eff_epi = unc["sigma_eps_epi_n"][0].detach().cpu().numpy()
     sig_eff_ale = unc["sigma_eps_ale_n"][0].detach().cpu().numpy()
     sig_eff_tot = unc["sigma_eps_tot_n"][0].detach().cpu().numpy()
     eps_500 = unc["eps_hat_500"][0].detach().cpu().numpy()
     sig_eps_500_tot = unc["sigma_eps_tot_500"][0].detach().cpu().numpy()
-    b_hat_ppm = unc["b_hat"][0].detach().cpu().numpy() * 1e6
+    b_hat_ppm: np.ndarray = unc["b_hat"][0].detach().cpu().numpy() * 1e6
     sig_b_ppm = unc["sigma_b_tot"][0].detach().cpu().numpy() * 1e6
     p_hat_500_ppm = unc["p_hat_500"][0].detach().cpu().numpy() * 1e6
     sig_p_500_ppm = unc["sigma_p_tot_500"][0].detach().cpu().numpy() * 1e6
@@ -327,11 +412,17 @@ def decontaminate_campaign(
         for v in range(j_visits)
     ]
     flat_visits_tot = [
-        flat_spectrum_stats(c_ppm[v], sig_ct_ppm[v], d_ref_ppm=float(d_ref_ppm))
+        flat_spectrum_stats(
+            c_ppm[v], sig_ct_ppm[v], d_ref_ppm=float(d_ref_ppm)
+        )
         for v in range(j_visits)
     ]
-    flat_comb_raw = flat_spectrum_stats(y_raw_comb, e_raw_comb, d_ref_ppm=float(d_ref_ppm))
-    flat_comb_tot = flat_spectrum_stats(c_comb_tot, e_comb_tot, d_ref_ppm=float(d_ref_ppm))
+    flat_comb_raw = flat_spectrum_stats(
+        y_raw_comb, e_raw_comb, d_ref_ppm=float(d_ref_ppm)
+    )
+    flat_comb_tot = flat_spectrum_stats(
+        c_comb_tot, e_comb_tot, d_ref_ppm=float(d_ref_ppm)
+    )
 
     return DecontaminationResult(
         wl_um=wl,

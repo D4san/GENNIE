@@ -32,7 +32,9 @@ def spectral_bins(
     """
     lo, hi = np.asarray(bounds_um, dtype=np.float64)
     if not np.isfinite([lo, hi]).all() or not 0.0 < lo < hi:
-        raise ValueError("Wavelength bounds must be finite, positive, and increasing.")
+        raise ValueError(
+            "Wavelength bounds must be finite, positive, and increasing."
+        )
     if not isinstance(bins, (int, np.integer)) or bins < 1:
         raise ValueError("Number of bins must be a positive integer.")
     if spacing == "log":
@@ -42,7 +44,9 @@ def spectral_bins(
         edges = np.linspace(lo, hi, int(bins) + 1)
         wavelength = 0.5 * (edges[:-1] + edges[1:])
     else:
-        raise ValueError(f"Unsupported spacing {spacing!r}; use 'log' or 'linear'.")
+        raise ValueError(
+            f"Unsupported spacing {spacing!r}; use 'log' or 'linear'."
+        )
     return wavelength, edges
 
 
@@ -106,13 +110,21 @@ def bin_mean(
         or np.any(np.diff(wave) <= 0.0)
         or np.any(np.diff(edges) <= 0.0)
     ):
-        raise ValueError("Wavelengths and bin edges must be finite and strictly increasing.")
+        raise ValueError(
+            "Wavelengths and bin edges must be finite and strictly increasing."
+        )
     if edges[0] < wave[0] or edges[-1] > wave[-1]:
-        raise ValueError("Target bins exceed source wavelength support; extrapolation refused.")
+        raise ValueError(
+            "Target bins exceed source wavelength support; extrapolation refused."
+        )
 
     dx = np.diff(wave)
-    area = np.concatenate(([0.0], np.cumsum(0.5 * (vals[:-1] + vals[1:]) * dx)))
-    index = np.clip(np.searchsorted(wave, edges, side="right") - 1, 0, wave.size - 2)
+    area = np.concatenate(
+        ([0.0], np.cumsum(0.5 * (vals[:-1] + vals[1:]) * dx))
+    )
+    index = np.clip(
+        np.searchsorted(wave, edges, side="right") - 1, 0, wave.size - 2
+    )
     dist = edges - wave[index]
     slope = (vals[index + 1] - vals[index]) / dx[index]
     primitive = area[index] + vals[index] * dist + 0.5 * slope * dist**2
@@ -142,19 +154,25 @@ def build_rebin_matrix(
     """
     src = np.asarray(edges_src_um, dtype=np.float64)
     if src.ndim != 1 or src.size < 2 or np.any(np.diff(src) <= 0.0):
-        raise ValueError("Source bin edges must be 1D and strictly increasing.")
+        raise ValueError(
+            "Source bin edges must be 1D and strictly increasing."
+        )
 
     dst = np.asarray(edges_dst_um, dtype=np.float64)
     if dst.ndim == 1:
         if dst.size < 2 or np.any(np.diff(dst) <= 0.0):
-            raise ValueError("Destination bin edges must be 1D and strictly increasing.")
+            raise ValueError(
+                "Destination bin edges must be 1D and strictly increasing."
+            )
         dst_lo = dst[:-1, None]
         dst_hi = dst[1:, None]
     elif dst.ndim == 2 and dst.shape[1] == 2:
         dst_lo = dst[:, 0:1]
         dst_hi = dst[:, 1:2]
         if np.any(dst_hi <= dst_lo):
-            raise ValueError("Each destination bin interval must satisfy hi > lo.")
+            raise ValueError(
+                "Each destination bin interval must satisfy hi > lo."
+            )
     else:
         raise ValueError("edges_dst_um must have shape (N + 1,) or (N, 2).")
 
@@ -176,10 +194,17 @@ def rebin_spectra(
     n_dst_bins: int,
     bounds_um: tuple[float, float] = WL_BOUNDS_UM_DEFAULT,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Rebin spectra ``(B, N_src)`` onto ``n_dst_bins`` log-spaced channels."""
+    """Rebin spectra from source bins onto a logarithmic wavelength grid.
+
+    values_src has shape (B, N_src), edges_src_um describes the source bins,
+    and n_dst_bins and bounds_um define the destination grid in micrometers.
+    Return the rebinned spectra, destination centers and destination edges.
+    """
     wl_dst, edges_dst = build_log_grid(n_dst_bins, bounds_um)
     arr = np.asarray(values_src, dtype=np.float32)
-    if arr.shape[-1] == n_dst_bins and np.allclose(edges_src_um, edges_dst, rtol=1e-7, atol=1e-12):
+    if arr.shape[-1] == n_dst_bins and np.allclose(
+        edges_src_um, edges_dst, rtol=1e-7, atol=1e-12
+    ):
         return arr.copy(), wl_dst, edges_dst
     mat = build_rebin_matrix(edges_src_um, edges_dst)
     return arr @ mat.T, wl_dst, edges_dst
@@ -189,7 +214,9 @@ def edges_from_centers(wl_um: np.ndarray) -> np.ndarray:
     """Build contiguous edges ``(N + 1,)`` from strictly increasing bin centers."""
     wl = np.asarray(wl_um, dtype=np.float64)
     if wl.ndim != 1 or wl.size < 2 or np.any(np.diff(wl) <= 0.0):
-        raise ValueError("wl_um must be 1D with at least 2 strictly increasing centers.")
+        raise ValueError(
+            "wl_um must be 1D with at least 2 strictly increasing centers."
+        )
     mid = 0.5 * (wl[:-1] + wl[1:])
     first = wl[0] - 0.5 * (wl[1] - wl[0])
     last = wl[-1] + 0.5 * (wl[-1] - wl[-2])
@@ -210,7 +237,8 @@ def build_contiguous_edges(
     gaps = np.abs(lo[1:] - hi[:-1])
     if np.any(gaps > max_rounding_gap_um):
         raise ValueError(
-            f"Gaps between consecutive bins ({float(np.max(gaps)):.6f} um) exceed tolerance."
+            f"Gaps between consecutive bins ({float(np.max(gaps)):.6f} um) "
+            "exceed tolerance."
         )
     edges = np.concatenate([[lo[0]], 0.5 * (hi[:-1] + lo[1:]), [hi[-1]]])
     if np.any(np.diff(edges) <= 0.0):
@@ -239,6 +267,7 @@ def project_effective_factor_torch(
     torch.Tensor
         Effective bin-integrated contamination factor ``(B, J, N)``.
     """
+    # Rebin the product first: the effective factor is weighted by P_hat.
     p_3d = p_hat_500.unsqueeze(1)  # (B, 1, 500)
     prod_500 = p_3d * eps_hat_500  # (B, J, 500)
     p_proj = torch.matmul(p_3d, rebin_w.t())  # (B, 1, N)
@@ -250,7 +279,13 @@ def inverse_variance_combine(
     values: np.ndarray,
     errors: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Combine multi-visit spectra ``(J, N)`` via inverse-variance weighting."""
+    """Combine multi-visit spectra using inverse-variance weights.
+
+    values and errors have shape (J, N), use the same units, and contain one
+    row per visit. Return combined values and marginal standard errors, each
+    of shape (N,). The error formula treats visits as independent and does not
+    represent covariance between visits or wavelength bins.
+    """
     vals = np.asarray(values, dtype=np.float64)
     errs = np.maximum(np.asarray(errors, dtype=np.float64), 1e-12)
     weights = 1.0 / (errs**2)

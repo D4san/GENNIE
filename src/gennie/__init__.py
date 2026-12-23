@@ -11,7 +11,11 @@ from .catalog import (
     geometric_transit_depth,
     planet_catalog_depth_and_sigma,
 )
-from .inference import DecontaminationResult, decontaminate_campaign, load_gennie
+from .inference import (
+    DecontaminationResult,
+    decontaminate_campaign,
+    load_gennie,
+)
 from .observations import (
     load_trappist1bc_rathcke2025,
     load_trappist1d_piaulet2025,

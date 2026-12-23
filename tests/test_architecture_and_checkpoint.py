@@ -33,9 +33,15 @@ def test_visit_permutation_equivariance() -> None:
         out_orig = model(x, l_ref, u_ref)
         out_perm = model(x[:, perm], l_ref, u_ref)
 
-    torch.testing.assert_close(out_orig["f_p"], out_perm["f_p"], atol=1e-5, rtol=1e-5)
-    torch.testing.assert_close(out_orig["f_eps"][:, perm], out_perm["f_eps"], atol=1e-5, rtol=1e-5)
-    torch.testing.assert_close(out_orig["f_b"][:, perm], out_perm["f_b"], atol=1e-5, rtol=1e-5)
+    torch.testing.assert_close(
+        out_orig["f_p"], out_perm["f_p"], atol=1e-5, rtol=1e-5
+    )
+    torch.testing.assert_close(
+        out_orig["f_eps"][:, perm], out_perm["f_eps"], atol=1e-5, rtol=1e-5
+    )
+    torch.testing.assert_close(
+        out_orig["f_b"][:, perm], out_perm["f_b"], atol=1e-5, rtol=1e-5
+    )
 
 
 def test_prepare_tokens_preserves_negative_depths_linearly() -> None:
@@ -72,7 +78,9 @@ def test_checkpoint_strict_load_when_staged() -> None:
     """Staged frozen checkpoint must load strictly with expected metadata."""
     if not DEFAULT_PATHS.model_path.exists():
         pytest.skip("Frozen checkpoint not staged locally.")
-    model, stats, ckpt = load_gennie_model(DEFAULT_PATHS.model_path, device="cpu")
+    model, stats, ckpt = load_gennie_model(
+        DEFAULT_PATHS.model_path, device="cpu"
+    )
     assert len(model.state_dict()) == 130
     assert int(ckpt["best_epoch"]) == 25
     assert stats["u_sig_mode"] == "log"

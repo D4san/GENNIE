@@ -11,7 +11,10 @@ import matplotlib
 import matplotlib as mpl
 
 # Keep Jupyter's inline backend when running inside IPython/ipykernel; use Agg for scripts.
-if "ipykernel" not in sys.modules and "inline" not in matplotlib.get_backend().lower():
+if (
+    "ipykernel" not in sys.modules
+    and "inline" not in matplotlib.get_backend().lower()
+):
     matplotlib.use("Agg")
 logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
 

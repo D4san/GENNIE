@@ -103,7 +103,9 @@ def plot_trappist1e_raw_visits(
         else:
             label = f"Visit {v + 1}"
 
-        st = flat_spectrum_stats(y_arr[v], e_arr[v], d_ref_ppm=float(d_ref_ppm))
+        st = flat_spectrum_stats(
+            y_arr[v], e_arr[v], d_ref_ppm=float(d_ref_ppm)
+        )
         ax.axhspan(
             d_ref_ppm - sigma_d_ref_ppm,
             d_ref_ppm + sigma_d_ref_ppm,
@@ -111,12 +113,15 @@ def plot_trappist1e_raw_visits(
             alpha=0.55,
             zorder=1,
             label=(
-                rf"Agol+21 $D_{{\rm ref}}$ ({d_ref_ppm:.0f} $\pm$ {sigma_d_ref_ppm:.0f} ppm)"
+                rf"Agol+21 $D_{{\rm ref}}$ ({d_ref_ppm:.0f} $\pm$ "
+                rf"{sigma_d_ref_ppm:.0f} ppm)"
                 if v == 0
                 else None
             ),
         )
-        ax.axhline(d_ref_ppm, color=C_GRAY, linestyle="--", linewidth=1.0, zorder=2)
+        ax.axhline(
+            d_ref_ppm, color=C_GRAY, linestyle="--", linewidth=1.0, zorder=2
+        )
         ax.errorbar(
             wl,
             y_arr[v],
@@ -212,11 +217,19 @@ def plot_trappist1e_gennie_outputs(
     for v in range(n_vis):
         color = _VISIT_COLORS[v % len(_VISIT_COLORS)]
         ls = _VISIT_LINESTYLES[v % len(_VISIT_LINESTYLES)]
-        label = _VISIT_LABELS[v] if v < len(_VISIT_LABELS) else f"Visit {v + 1}"
+        label = (
+            _VISIT_LABELS[v] if v < len(_VISIT_LABELS) else f"Visit {v + 1}"
+        )
         eps_v = result.eps_eff[v]
         sig_v = result.sigma_eps_eff_tot[v]
         ax_eps.fill_between(
-            wl, eps_v - sig_v, eps_v + sig_v, color=color, alpha=0.16, linewidth=0.0, zorder=2
+            wl,
+            eps_v - sig_v,
+            eps_v + sig_v,
+            color=color,
+            alpha=0.16,
+            linewidth=0.0,
+            zorder=2,
         )
         ax_eps.plot(
             wl,
@@ -234,7 +247,9 @@ def plot_trappist1e_gennie_outputs(
     ax_eps.set_xticklabels(["0.7", "1.0", "1.5", "2.0", "3.0", "4.0", "5.0"])
     ax_eps.xaxis.set_minor_formatter(NullFormatter())
     ax_eps.set_xlabel(r"Wavelength [$\mu$m]")
-    ax_eps.set_ylabel(r"Effective stellar contamination factor $\hat{\varepsilon}_{\rm eff}$")
+    ax_eps.set_ylabel(
+        r"Effective stellar contamination factor $\hat{\varepsilon}_{\rm eff}$"
+    )
     ax_eps.set_title(
         r"Inferred Chromatic Stellar Factors $\hat{\varepsilon}_{\rm eff}(\lambda)$",
         loc="left",
@@ -280,7 +295,10 @@ def plot_trappist1e_gennie_outputs(
     ax_b.set_yticklabels([f"V{v + 1}" for v in range(n_vis)])
     ax_b.invert_yaxis()
     ax_b.set_ylim(n_vis - 0.35, -0.65)
-    pad = max(80.0, float(np.max(np.abs(result.b_hat_ppm) + result.sigma_b_ppm)) * 0.25)
+    pad = max(
+        80.0,
+        float(np.max(np.abs(result.b_hat_ppm) + result.sigma_b_ppm)) * 0.25,
+    )
     b_max = float(np.max(np.abs(result.b_hat_ppm) + result.sigma_b_ppm)) + pad
     ax_b.set_xlim(-b_max, b_max)
     ax_b.set_xlabel(r"Inferred baseline offset $\hat{b}_j$ [ppm]")
@@ -290,14 +308,28 @@ def plot_trappist1e_gennie_outputs(
     wl_500 = result.wl_500_um
     p_500 = result.p_hat_500_ppm
     sigma_p_500 = result.sigma_p_500_ppm
-    ax_p.plot(wl_500, p_500, color=C_CERU, linewidth=1.8, label="Auxiliary reconstruction")
-    ax_p.fill_between(wl_500, p_500 - sigma_p_500, p_500 + sigma_p_500,
-                      color=C_CERU, alpha=0.18, label=r"Marginal $1\sigma$")
+    ax_p.plot(
+        wl_500,
+        p_500,
+        color=C_CERU,
+        linewidth=1.8,
+        label="Auxiliary reconstruction",
+    )
+    ax_p.fill_between(
+        wl_500,
+        p_500 - sigma_p_500,
+        p_500 + sigma_p_500,
+        color=C_CERU,
+        alpha=0.18,
+        label=r"Marginal $1\sigma$",
+    )
     ax_p.set_xscale("log")
     ax_p.set_xlim(0.60, 5.30)
     ax_p.set_xlabel(r"Wavelength [$\mu$m]")
     ax_p.set_ylabel("Transit depth [ppm]")
-    ax_p.set_title(r"Auxiliary planetary reconstruction $\hat{P}_{500}$", loc="left")
+    ax_p.set_title(
+        r"Auxiliary planetary reconstruction $\hat{P}_{500}$", loc="left"
+    )
     ax_p.grid(True, color=C_GRID, linewidth=0.5, alpha=0.75)
     ax_p.legend(fontsize=8)
 
@@ -323,48 +355,87 @@ def plot_trappist1e_visits_overview(
     wl = result.wl_um
     n_vis = result.y_obs_ppm.shape[0]
     fig, axes = plt.subplots(
-        n_vis, 2, figsize=(11.5, 2.35 * n_vis), sharex=True, constrained_layout=True
+        n_vis,
+        2,
+        figsize=(11.5, 2.35 * n_vis),
+        sharex=True,
+        constrained_layout=True,
     )
     if n_vis == 1:
         axes = np.asarray([axes])
 
     for v in range(n_vis):
         color = _VISIT_COLORS[v % len(_VISIT_COLORS)]
-        label = _VISIT_LABELS[v] if v < len(_VISIT_LABELS) else f"Visit {v + 1}"
+        label = (
+            _VISIT_LABELS[v] if v < len(_VISIT_LABELS) else f"Visit {v + 1}"
+        )
         ax_l, ax_r = axes[v, 0], axes[v, 1]
 
         ax_l.axhline(
-            result.d_ref_ppm, color=C_GRAY, linestyle="--", linewidth=1.0,
+            result.d_ref_ppm,
+            color=C_GRAY,
+            linestyle="--",
+            linewidth=1.0,
             label=rf"$D_{{\rm ref}}$ = {result.d_ref_ppm:.0f} ppm",
         )
         ax_l.errorbar(
-            wl, result.y_obs_ppm[v], yerr=result.y_err_ppm[v],
-            fmt="o", markersize=2.6, elinewidth=0.7, color=C_GRAY_ERR, alpha=0.55,
-            label="Raw visit", zorder=2,
+            wl,
+            result.y_obs_ppm[v],
+            yerr=result.y_err_ppm[v],
+            fmt="o",
+            markersize=2.6,
+            elinewidth=0.7,
+            color=C_GRAY_ERR,
+            alpha=0.55,
+            label="Raw visit",
+            zorder=2,
         )
         ax_l.errorbar(
-            wl, result.c_ppm[v], yerr=result.sigma_c_tot_ppm[v],
-            fmt="o", markersize=3.0, elinewidth=0.9, color=color,
-            label=rf"GENNIE $C$ ($\chi^2_\nu$={result.flat_visits_tot[v]['chi2_nu']:.2f})",
+            wl,
+            result.c_ppm[v],
+            yerr=result.sigma_c_tot_ppm[v],
+            fmt="o",
+            markersize=3.0,
+            elinewidth=0.9,
+            color=color,
+            label=(
+                rf"GENNIE $C$ ($\chi^2_\nu$="
+                f"{result.flat_visits_tot[v]['chi2_nu']:.2f})"
+            ),
             zorder=3,
         )
         ax_l.set_xscale("log")
         ax_l.set_ylabel("Transit depth [ppm]")
         ax_l.set_title(
-            rf"{label} ($\hat{{b}}_{v + 1}$ = {result.b_hat_ppm[v]:+.1f} ppm)", loc="left"
+            rf"{label} ($\hat{{b}}_{v + 1}$ = {result.b_hat_ppm[v]:+.1f} ppm)",
+            loc="left",
         )
         ax_l.grid(True, color=C_GRID, linewidth=0.5, alpha=0.7)
         format_plain_yaxis(ax_l)
         ax_l.legend(
-            loc="upper right", fontsize=7.5, frameon=True, facecolor="white", framealpha=0.9
+            loc="upper right",
+            fontsize=7.5,
+            frameon=True,
+            facecolor="white",
+            framealpha=0.9,
         )
 
         eps_v = result.eps_eff[v]
         sig_v = result.sigma_eps_eff_tot[v]
         ax_r.axhline(1.0, color=C_GRAY, linestyle="--", linewidth=1.0)
-        ax_r.fill_between(wl, eps_v - sig_v, eps_v + sig_v, color=color, alpha=0.22, linewidth=0)
+        ax_r.fill_between(
+            wl,
+            eps_v - sig_v,
+            eps_v + sig_v,
+            color=color,
+            alpha=0.22,
+            linewidth=0,
+        )
         ax_r.plot(
-            wl, eps_v, color=color, linewidth=1.8,
+            wl,
+            eps_v,
+            color=color,
+            linewidth=1.8,
             label=rf"$\hat{{\varepsilon}}_{{\rm eff,{v + 1}}}$",
         )
         ax_r.set_xscale("log")
@@ -373,7 +444,11 @@ def plot_trappist1e_visits_overview(
         ax_r.grid(True, color=C_GRID, linewidth=0.5, alpha=0.7)
         format_plain_yaxis(ax_r)
         ax_r.legend(
-            loc="lower right", fontsize=8.0, frameon=True, facecolor="white", framealpha=0.9
+            loc="lower right",
+            fontsize=8.0,
+            frameon=True,
+            facecolor="white",
+            framealpha=0.9,
         )
 
     for ax in axes[-1]:
@@ -404,28 +479,48 @@ def plot_trappist1e_combined_spectrum(
     ax.axhspan(
         result.d_ref_ppm - result.sigma_d_ref_ppm,
         result.d_ref_ppm + result.sigma_d_ref_ppm,
-        color=C_GRID, alpha=0.55, zorder=1,
+        color=C_GRID,
+        alpha=0.55,
+        zorder=1,
         label=(
             rf"Agol+21 $D_{{\rm ref}}$ "
             rf"({result.d_ref_ppm:.0f} $\pm$ {result.sigma_d_ref_ppm:.0f} ppm)"
         ),
     )
-    ax.axhline(result.d_ref_ppm, color=C_GRAY, linestyle="--", linewidth=1.0, zorder=2)
+    ax.axhline(
+        result.d_ref_ppm, color=C_GRAY, linestyle="--", linewidth=1.0, zorder=2
+    )
 
     if gp_benchmark is not None and "gp_comb_wl_um" in gp_benchmark:
         gp_wl = np.asarray(gp_benchmark["gp_comb_wl_um"], dtype=np.float64)
-        gp_ppm = np.asarray(gp_benchmark["gp_comb_rel_ppm"], dtype=np.float64) + result.d_ref_ppm
+        gp_ppm = (
+            np.asarray(gp_benchmark["gp_comb_rel_ppm"], dtype=np.float64)
+            + result.d_ref_ppm
+        )
         gp_err = np.asarray(gp_benchmark["gp_comb_err_ppm"], dtype=np.float64)
         ax.errorbar(
-            gp_wl, gp_ppm, yerr=gp_err,
-            fmt="s", markersize=3.0, elinewidth=0.8, color=C_OCRE, alpha=0.75,
-            label="Espinoza+25 FLATLINE GP (baseline-aligned)", zorder=3,
+            gp_wl,
+            gp_ppm,
+            yerr=gp_err,
+            fmt="s",
+            markersize=3.0,
+            elinewidth=0.8,
+            color=C_OCRE,
+            alpha=0.75,
+            label="Espinoza+25 FLATLINE GP (baseline-aligned)",
+            zorder=3,
         )
 
     c_stat = result.flat_combined_tot
     ax.errorbar(
-        wl, result.c_combined_ppm, yerr=result.sigma_c_combined_tot_ppm,
-        fmt="o", markersize=3.8, elinewidth=1.1, capsize=1.5, color=C_COBA,
+        wl,
+        result.c_combined_ppm,
+        yerr=result.sigma_c_combined_tot_ppm,
+        fmt="o",
+        markersize=3.8,
+        elinewidth=1.1,
+        capsize=1.5,
+        color=C_COBA,
         label=(
             rf"GENNIE 4-visit $C$ ($\chi^2_\nu$ = {c_stat['chi2_nu']:.2f}, "
             rf"$p$ = {c_stat['p_value']:.3f})"
@@ -439,10 +534,19 @@ def plot_trappist1e_combined_spectrum(
     ax.xaxis.set_minor_formatter(NullFormatter())
     ax.set_xlabel(r"Wavelength [$\mu$m]")
     ax.set_ylabel("Transit depth [ppm]")
-    ax.set_title("TRAPPIST-1e: Combined 4-Visit Decontaminated Transmission Spectrum", color=C_INK)
+    ax.set_title(
+        "TRAPPIST-1e: Combined 4-Visit Decontaminated Transmission Spectrum",
+        color=C_INK,
+    )
     ax.grid(True, color=C_GRID, linewidth=0.5, alpha=0.75)
     format_plain_yaxis(ax)
-    ax.legend(loc="best", fontsize=8.5, frameon=True, facecolor="white", framealpha=0.92)
+    ax.legend(
+        loc="best",
+        fontsize=8.5,
+        frameon=True,
+        facecolor="white",
+        framealpha=0.92,
+    )
 
     if save_dir is not None:
         export_figure_dual(fig, save_dir, stem, close=not show)

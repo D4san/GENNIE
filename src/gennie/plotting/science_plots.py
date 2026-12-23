@@ -25,11 +25,17 @@ from .style import (
 )
 
 
-def _format_log_wavelength(ax: plt.Axes, xlim: tuple[float, float] = (0.60, 5.30)) -> None:
+def _format_log_wavelength(
+    ax: plt.Axes, xlim: tuple[float, float] = (0.60, 5.30)
+) -> None:
     """Apply clean logarithmic wavelength ticks in micrometers."""
     ax.set_xscale("log")
     ax.set_xlim(*xlim)
-    ticks = [t for t in (0.7, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0) if xlim[0] <= t <= xlim[1]]
+    ticks = [
+        t
+        for t in (0.7, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0)
+        if xlim[0] <= t <= xlim[1]
+    ]
     ax.set_xticks(ticks)
     ax.set_xticklabels([f"{t:g}" for t in ticks])
     ax.xaxis.set_minor_formatter(NullFormatter())
@@ -83,7 +89,11 @@ def plot_trappist1d_decontamination(
     )
     for v_idx in range(result.y_obs_ppm.shape[0]):
         col = visit_colors[v_idx % len(visit_colors)]
-        tag = f"V{v_idx + 1} ({dates[v_idx]})" if v_idx < len(dates) else f"V{v_idx + 1}"
+        tag = (
+            f"V{v_idx + 1} ({dates[v_idx]})"
+            if v_idx < len(dates)
+            else f"V{v_idx + 1}"
+        )
         ax_vis.errorbar(
             wl,
             result.y_obs_ppm[v_idx],
@@ -104,7 +114,10 @@ def plot_trappist1d_decontamination(
             markersize=3.6,
             elinewidth=1.0,
             color=col,
-            label=rf"{tag} $C$ ($\hat{{b}}_{v_idx + 1}$={result.b_hat_ppm[v_idx]:+.0f} ppm)",
+            label=(
+                rf"{tag} $C$ ($\hat{{b}}_{v_idx + 1}$="
+                f"{result.b_hat_ppm[v_idx]:+.0f} ppm)"
+            ),
             zorder=3,
         )
 
@@ -114,7 +127,13 @@ def plot_trappist1d_decontamination(
     ax_vis.set_title("TRAPPIST-1d: Individual Visits", loc="left", color=C_INK)
     ax_vis.grid(True, color=C_GRID, linewidth=0.5, alpha=0.75)
     format_plain_yaxis(ax_vis)
-    ax_vis.legend(loc="best", fontsize=7.6, frameon=True, facecolor="white", framealpha=0.92)
+    ax_vis.legend(
+        loc="best",
+        fontsize=7.6,
+        frameon=True,
+        facecolor="white",
+        framealpha=0.92,
+    )
 
     ax_comb.axhspan(
         result.d_ref_ppm - result.sigma_d_ref_ppm,
@@ -127,7 +146,9 @@ def plot_trappist1d_decontamination(
             rf"({result.d_ref_ppm:.0f} $\pm$ {result.sigma_d_ref_ppm:.0f} ppm)"
         ),
     )
-    ax_comb.axhline(result.d_ref_ppm, color=C_GRAY, linestyle="--", linewidth=1.0, zorder=2)
+    ax_comb.axhline(
+        result.d_ref_ppm, color=C_GRAY, linestyle="--", linewidth=1.0, zorder=2
+    )
 
     comb_st = result.flat_combined_tot
     ax_comb.errorbar(
@@ -147,10 +168,18 @@ def plot_trappist1d_decontamination(
     )
     _format_log_wavelength(ax_comb)
     ax_comb.set_xlabel(r"Wavelength [$\mu$m]")
-    ax_comb.set_title("TRAPPIST-1d: Combined Spectrum", loc="left", color=C_INK)
+    ax_comb.set_title(
+        "TRAPPIST-1d: Combined Spectrum", loc="left", color=C_INK
+    )
     ax_comb.grid(True, color=C_GRID, linewidth=0.5, alpha=0.75)
     format_plain_yaxis(ax_comb)
-    ax_comb.legend(loc="best", fontsize=8.2, frameon=True, facecolor="white", framealpha=0.92)
+    ax_comb.legend(
+        loc="best",
+        fontsize=8.2,
+        frameon=True,
+        facecolor="white",
+        framealpha=0.92,
+    )
 
     if save_dir is not None:
         export_figure_dual(fig, save_dir, stem, close=not show)
@@ -186,19 +215,39 @@ def plot_trappist1bc_back_to_back(
     ):
         eps = res.eps_eff[0]
         sig = res.sigma_eps_eff_tot[0]
-        ax_eps.fill_between(res.wl_um, eps - sig, eps + sig, color=col, alpha=0.18, linewidth=0)
-        ax_eps.plot(res.wl_um, eps, color=col, linestyle=ls, linewidth=2.0, label=label, zorder=3)
+        ax_eps.fill_between(
+            res.wl_um, eps - sig, eps + sig, color=col, alpha=0.18, linewidth=0
+        )
+        ax_eps.plot(
+            res.wl_um,
+            eps,
+            color=col,
+            linestyle=ls,
+            linewidth=2.0,
+            label=label,
+            zorder=3,
+        )
 
-    title_eps = r"Back-to-Back Stellar Factors $\hat{\varepsilon}_{\rm eff}(\lambda)$"
+    title_eps = (
+        r"Back-to-Back Stellar Factors $\hat{\varepsilon}_{\rm eff}(\lambda)$"
+    )
     if eps_rmse_pct is not None:
         title_eps += rf" (RMSE = {eps_rmse_pct:.2f}%)"
     _format_log_wavelength(ax_eps, xlim=(float(min(wl_b[0], wl_c[0])), 5.30))
     ax_eps.set_xlabel(r"Wavelength [$\mu$m]")
-    ax_eps.set_ylabel(r"Effective stellar factor $\hat{\varepsilon}_{\rm eff}$")
+    ax_eps.set_ylabel(
+        r"Effective stellar factor $\hat{\varepsilon}_{\rm eff}$"
+    )
     ax_eps.set_title(title_eps, loc="left", color=C_INK)
     ax_eps.grid(True, color=C_GRID, linewidth=0.5, alpha=0.75)
     format_plain_yaxis(ax_eps)
-    ax_eps.legend(loc="best", fontsize=8.4, frameon=True, facecolor="white", framealpha=0.92)
+    ax_eps.legend(
+        loc="best",
+        fontsize=8.4,
+        frameon=True,
+        facecolor="white",
+        framealpha=0.92,
+    )
 
     # Display native-bin corrected depths alongside subtle binned guides for legibility.
     for res, label, col in (
@@ -206,7 +255,9 @@ def plot_trappist1bc_back_to_back(
         (res_c, "TRAPPIST-1c", C_CERU),
     ):
         st = res.flat_visits_tot[0]
-        ax_spec.axhline(res.d_ref_ppm, color=col, linestyle=":", linewidth=1.1, alpha=0.8)
+        ax_spec.axhline(
+            res.d_ref_ppm, color=col, linestyle=":", linewidth=1.1, alpha=0.8
+        )
         ax_spec.errorbar(
             res.wl_um,
             res.c_ppm[0],
@@ -226,10 +277,20 @@ def plot_trappist1bc_back_to_back(
     _format_log_wavelength(ax_spec, xlim=(float(min(wl_b[0], wl_c[0])), 5.30))
     ax_spec.set_xlabel(r"Wavelength [$\mu$m]")
     ax_spec.set_ylabel("Decontaminated depth [ppm]")
-    ax_spec.set_title("Native-Bin Corrected Spectra (dotted = Agol+21)", loc="left", color=C_INK)
+    ax_spec.set_title(
+        "Native-Bin Corrected Spectra (dotted = Agol+21)",
+        loc="left",
+        color=C_INK,
+    )
     ax_spec.grid(True, color=C_GRID, linewidth=0.5, alpha=0.75)
     format_plain_yaxis(ax_spec)
-    ax_spec.legend(loc="best", fontsize=8.0, frameon=True, facecolor="white", framealpha=0.92)
+    ax_spec.legend(
+        loc="best",
+        fontsize=8.0,
+        frameon=True,
+        facecolor="white",
+        framealpha=0.92,
+    )
 
     if save_dir is not None:
         export_figure_dual(fig, save_dir, stem, close=not show)
@@ -262,10 +323,14 @@ def plot_jwst_system_overview(
     )
 
     raw_delta = np.array([r["raw_mean_ppm"] - r["d_ref_ppm"] for r in records])
-    corr_delta = np.array([r["corr_mean_ppm"] - r["d_ref_ppm"] for r in records])
+    corr_delta = np.array(
+        [r["corr_mean_ppm"] - r["d_ref_ppm"] for r in records]
+    )
     sig_ref = np.array([r["sigma_d_ref_ppm"] for r in records])
 
-    ax_depth.axhline(0.0, color=C_GRAY, linestyle="--", linewidth=1.0, zorder=1)
+    ax_depth.axhline(
+        0.0, color=C_GRAY, linestyle="--", linewidth=1.0, zorder=1
+    )
     for i in range(len(records)):
         ax_depth.fill_between(
             [i - 0.45, i + 0.45],
@@ -276,27 +341,72 @@ def plot_jwst_system_overview(
             zorder=0,
             label=r"Agol+21 $\pm 1\sigma_{D_{\rm ref}}$" if i == 0 else None,
         )
-    ax_depth.bar(x - width / 2, raw_delta, width, color=C_GRAY_ERR, alpha=0.8, label="Raw")
-    ax_depth.bar(x + width / 2, corr_delta, width, color=C_COBA, alpha=0.9, label="GENNIE $C$")
+    ax_depth.bar(
+        x - width / 2,
+        raw_delta,
+        width,
+        color=C_GRAY_ERR,
+        alpha=0.8,
+        label="Raw",
+    )
+    ax_depth.bar(
+        x + width / 2,
+        corr_delta,
+        width,
+        color=C_COBA,
+        alpha=0.9,
+        label="GENNIE $C$",
+    )
     ax_depth.set_xticks(x)
     ax_depth.set_xticklabels(labels)
     ax_depth.set_ylabel(r"Weighted mean $-$ $D_{\rm ref}$ [ppm]")
-    ax_depth.set_title("Recovery of Catalog Transit Depths", loc="left", color=C_INK)
+    ax_depth.set_title(
+        "Recovery of Catalog Transit Depths", loc="left", color=C_INK
+    )
     ax_depth.grid(True, axis="y", color=C_GRID, linewidth=0.5, alpha=0.75)
     format_plain_yaxis(ax_depth)
-    ax_depth.legend(loc="best", fontsize=8.2, frameon=True, facecolor="white", framealpha=0.92)
+    ax_depth.legend(
+        loc="best",
+        fontsize=8.2,
+        frameon=True,
+        facecolor="white",
+        framealpha=0.92,
+    )
 
     raw_c2 = np.array([r["raw_chi2_nu"] for r in records])
     corr_c2 = np.array([r["corr_chi2_nu"] for r in records])
-    ax_chi.axhline(1.0, color=C_GRAY, linestyle="--", linewidth=1.0, label="Ideal flat = 1.0")
-    ax_chi.bar(x - width / 2, raw_c2, width, color=C_BERM, alpha=0.72, label="Raw")
-    ax_chi.bar(x + width / 2, corr_c2, width, color=C_CERU, alpha=0.92, label="GENNIE $C$")
+    ax_chi.axhline(
+        1.0,
+        color=C_GRAY,
+        linestyle="--",
+        linewidth=1.0,
+        label="Ideal flat = 1.0",
+    )
+    ax_chi.bar(
+        x - width / 2, raw_c2, width, color=C_BERM, alpha=0.72, label="Raw"
+    )
+    ax_chi.bar(
+        x + width / 2,
+        corr_c2,
+        width,
+        color=C_CERU,
+        alpha=0.92,
+        label="GENNIE $C$",
+    )
     ax_chi.set_xticks(x)
     ax_chi.set_xticklabels(labels)
     ax_chi.set_ylabel(r"Flat-baseline $\chi^2_\nu$")
-    ax_chi.set_title("Flat-Baseline Consistency Before vs. After", loc="left", color=C_INK)
+    ax_chi.set_title(
+        "Flat-Baseline Consistency Before vs. After", loc="left", color=C_INK
+    )
     ax_chi.grid(True, axis="y", color=C_GRID, linewidth=0.5, alpha=0.75)
-    ax_chi.legend(loc="best", fontsize=8.2, frameon=True, facecolor="white", framealpha=0.92)
+    ax_chi.legend(
+        loc="best",
+        fontsize=8.2,
+        frameon=True,
+        facecolor="white",
+        framealpha=0.92,
+    )
 
     if save_dir is not None:
         export_figure_dual(fig, save_dir, stem, close=not show)

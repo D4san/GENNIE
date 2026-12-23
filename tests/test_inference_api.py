@@ -23,7 +23,9 @@ from gennie.operators import flat_spectrum_stats
 
 def _load_decontaminated_csv(name: str) -> np.ndarray:
     path = DEFAULT_PATHS.decontaminated_dir / name
-    return np.loadtxt(path, delimiter=",", comments="#", skiprows=0, dtype=np.float64)
+    return np.loadtxt(
+        path, delimiter=",", comments="#", skiprows=0, dtype=np.float64
+    )
 
 
 def test_weights_verify_script() -> None:
@@ -80,7 +82,9 @@ def test_decontaminated_csvs_schema_and_stats() -> None:
         assert np.all(data[:, 1] > 0.0)
         assert np.all(data[:, 3] > 0.0)
         st = flat_spectrum_stats(data[:, 2], data[:, 3])
-        assert abs(st["chi2_nu"] - expected_chi2) < 0.01, f"{fname}: got {st['chi2_nu']:.4f}"
+        assert (
+            abs(st["chi2_nu"] - expected_chi2) < 0.01
+        ), f"{fname}: got {st['chi2_nu']:.4f}"
 
 
 def test_trappist1e_decontamination_parity_and_export(tmp_path: Path) -> None:

@@ -17,9 +17,12 @@ from pathlib import Path
 
 WEIGHTS_FILENAME: str = "gennie_trappist1_prism_v1.pt"
 WEIGHTS_SIZE_BYTES: int = 108_711_734
-WEIGHTS_SHA256: str = "231703a22ee4c7c550cc0098f18b84ef414f91f88fa31a5ffff87155ffb12eee"
+WEIGHTS_SHA256: str = (
+    "231703a22ee4c7c550cc0098f18b84ef414f91f88fa31a5ffff87155ffb12eee"
+)
 DEFAULT_RELEASE_URL: str = (
-    "https://github.com/D4san/GENNIE/releases/download/v1.0.0/" + WEIGHTS_FILENAME
+    "https://github.com/D4san/GENNIE/releases/download/v1.0.0/"
+    + WEIGHTS_FILENAME
 )
 DEFAULT_OUTPUT_PATH: Path = (
     Path(__file__).resolve().parents[1] / "model-parameters" / WEIGHTS_FILENAME
@@ -41,10 +44,17 @@ def verify_weights(path: Path) -> tuple[bool, str]:
         return False, f"File not found: {path}"
     size = path.stat().st_size
     if size != WEIGHTS_SIZE_BYTES:
-        return False, f"Size mismatch: got {size:,} bytes, expected {WEIGHTS_SIZE_BYTES:,}."
+        return (
+            False,
+            f"Size mismatch: got {size:,} bytes, "
+            f"expected {WEIGHTS_SIZE_BYTES:,}.",
+        )
     digest = sha256_file(path)
     if digest != WEIGHTS_SHA256:
-        return False, f"SHA-256 mismatch: got {digest}, expected {WEIGHTS_SHA256}."
+        return (
+            False,
+            f"SHA-256 mismatch: got {digest}, expected {WEIGHTS_SHA256}.",
+        )
     return True, f"OK ({size:,} bytes, SHA-256 {digest})"
 
 
@@ -55,7 +65,11 @@ def _print_progress(block_num: int, block_size: int, total_size: int) -> None:
         pct = min(100.0, 100.0 * downloaded / total_size)
         mb_done = downloaded / (1024 * 1024)
         mb_total = total_size / (1024 * 1024)
-        print(f"\rDownloading: {pct:5.1f}% ({mb_done:5.1f} / {mb_total:5.1f} MB)", end="")
+        print(
+            f"\rDownloading: {pct:5.1f}% "
+            f"({mb_done:5.1f} / {mb_total:5.1f} MB)",
+            end="",
+        )
     else:
         mb_done = downloaded / (1024 * 1024)
         print(f"\rDownloading: {mb_done:5.1f} MB", end="")
@@ -120,13 +134,17 @@ def main(argv: list[str] | None = None) -> int:
             shutil.copy2(src, tmp_path)
         else:
             print(f"Fetching {args.url} ...")
-            urllib.request.urlretrieve(args.url, tmp_path, reporthook=_print_progress)
+            urllib.request.urlretrieve(
+                args.url, tmp_path, reporthook=_print_progress
+            )
             print()
 
         ok, msg = verify_weights(tmp_path)
         if not ok:
             tmp_path.unlink(missing_ok=True)
-            print(f"Verification failed after transfer: {msg}", file=sys.stderr)
+            print(
+                f"Verification failed after transfer: {msg}", file=sys.stderr
+            )
             return 1
         tmp_path.replace(target)
         print(f"Staged successfully: {target}\n  {msg}")

@@ -44,7 +44,9 @@ def test_effective_factor_differs_from_naive_average() -> None:
     """Effective factor equals ratio of integrated product to integrated clean depth."""
     _, edges_500 = build_log_grid(500, (0.6, 5.3))
     _, edges_25 = build_log_grid(25, (0.6, 5.3))
-    rebin = torch.as_tensor(build_rebin_matrix(edges_500, edges_25), dtype=torch.float32)
+    rebin = torch.as_tensor(
+        build_rebin_matrix(edges_500, edges_25), dtype=torch.float32
+    )
 
     p_500 = torch.linspace(0.004, 0.008, 500).unsqueeze(0)
     eps_500 = torch.linspace(0.85, 1.15, 500).view(1, 1, 500)
@@ -60,7 +62,9 @@ def test_inverse_variance_combine_analytical() -> None:
     errs = np.array([[100.0, 200.0], [100.0, 200.0]])
     comb, sig = inverse_variance_combine(vals, errs)
     np.testing.assert_allclose(comb, [5000.0, 5020.0], atol=1e-9)
-    np.testing.assert_allclose(sig, [100.0 / np.sqrt(2.0), 200.0 / np.sqrt(2.0)], atol=1e-9)
+    np.testing.assert_allclose(
+        sig, [100.0 / np.sqrt(2.0), 200.0 / np.sqrt(2.0)], atol=1e-9
+    )
 
 
 def test_trappist1_catalog_agol2021_values() -> None:
@@ -70,4 +74,6 @@ def test_trappist1_catalog_agol2021_values() -> None:
     assert np.isclose(d_e * 1e6, 5012.0)
     assert np.isclose(sig_e * 1e6, 78.0)
     assert np.isclose(rel_e, 78.0 / 5012.0)
-    assert np.isclose(D_REF_TRAPPIST1E, geometric_transit_depth(0.920), rtol=1e-9)
+    assert np.isclose(
+        D_REF_TRAPPIST1E, geometric_transit_depth(0.920), rtol=1e-9
+    )
