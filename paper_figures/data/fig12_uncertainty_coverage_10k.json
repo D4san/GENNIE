@@ -1,0 +1,172 @@
+{
+  "operation": "Suite 2 uncertainty budget + empirical coverage (10k campaigns/cell)",
+  "command": "scripts/evaluar_suite2_10k_exp13.py --n-campaigns-per-j 10000 --mc-epistemic 30 --mc-aleatoric 20 --seed 7777",
+  "checkpoint_path": "data\\exp1.3\\entrenamiento_6h_exp13\\modelo_6h_exp13.pt",
+  "checkpoint_sha256": "231703a22ee4c7c550cc0098f18b84ef414f91f88fa31a5ffff87155ffb12eee",
+  "baseline_summary_json": "data\\exp1.3\\entrenamiento_6h_exp13\\resumen_integral_exp13.json",
+  "baseline_budget_npz": "data\\exp1.3\\entrenamiento_6h_exp13\\fig09_uncertainty_budget_c_exp13.npz",
+  "baseline_budget_manifest": "data\\exp1.3\\entrenamiento_6h_exp13\\fig09_uncertainty_budget_c_manifest.json",
+  "output_budget_npz": "data\\exp1.3\\entrenamiento_6h_exp13\\fig09_uncertainty_budget_c_10k_exp13.npz",
+  "output_budget_npz_sha256": "e85934e9a53a5cca6bf377936c110f5eb01224de06be8f9d2d6c76812319125e",
+  "effective_config": {
+    "campaigns_per_cell": 10000,
+    "resolutions": [
+      500,
+      100
+    ],
+    "j_visits": [
+      1,
+      2,
+      4
+    ],
+    "mc_epistemic": 30,
+    "mc_aleatoric": 20,
+    "mc_passes_per_campaign": 51,
+    "total_campaigns": 60000,
+    "total_unique_transits": 140000,
+    "total_bin_residuals": 42000000,
+    "total_mc_campaign_passes": 3060000,
+    "total_mc_transit_passes": 7140000,
+    "use_fp16_autocast": true,
+    "seed": 7777,
+    "use_augmented_stars": false,
+    "epochs": "N/A (frozen evaluation)",
+    "lr": "N/A (frozen evaluation)",
+    "campaigns_mult": "N/A (frozen evaluation)",
+    "counts_by_j_train": "N/A (frozen evaluation)",
+    "spectra_per_epoch": "N/A (frozen evaluation)"
+  },
+  "device": "NVIDIA GeForce RTX 4060 Ti",
+  "elapsed_s": 2531.46,
+  "assumption": "marginal quadrature without cross-covariance; validated via empirical coverage",
+  "medians": {
+    "500": {
+      "instrument_median_ppm": 155.92684173583984,
+      "factor_epi_median_ppm": 4.331940650939941,
+      "factor_ale_median_ppm": 31.380069732666016,
+      "offset_median_ppm": 30.295406341552734,
+      "total_median_ppm": 162.08323669433594,
+      "abs_error_median_ppm": 128.66970825195312,
+      "tot_over_inst_median": 1.0374912088855415
+    },
+    "100": {
+      "instrument_median_ppm": 70.23651885986328,
+      "factor_epi_median_ppm": 4.257208824157715,
+      "factor_ale_median_ppm": 30.61394691467285,
+      "offset_median_ppm": 30.08866310119629,
+      "total_median_ppm": 82.35568618774414,
+      "abs_error_median_ppm": 64.20417785644531,
+      "tot_over_inst_median": 1.1706172151588232
+    }
+  },
+  "suite2_calibration": {
+    "by_res_j": {
+      "500": {
+        "1": {
+          "n_campaigns": 10000.0,
+          "n_transits": 10000.0,
+          "n_bin_residuals": 5000000.0,
+          "chi2_nu_inst": 1.142127252999368,
+          "chi2_nu_tot": 1.0344298459253298,
+          "cov68_inst_pct": 65.30152,
+          "cov95_inst_pct": 93.85134,
+          "cov68_tot_pct": 67.5515,
+          "cov95_tot_pct": 95.0594,
+          "cov68_b_pct": 47.82,
+          "cov95_b_pct": 75.64,
+          "mean_sigma_eps_epi_pct": 0.09235676577315491,
+          "mean_sigma_eps_ale_pct": 0.9248246552961812,
+          "mean_sigma_b_tot_ppm": 30.708360191465548,
+          "elapsed_s": 304.69
+        },
+        "2": {
+          "n_campaigns": 10000.0,
+          "n_transits": 20000.0,
+          "n_bin_residuals": 10000000.0,
+          "chi2_nu_inst": 1.1014639996633298,
+          "chi2_nu_tot": 1.005864969603412,
+          "cov68_inst_pct": 66.05867,
+          "cov95_inst_pct": 94.31802,
+          "cov68_tot_pct": 68.17402,
+          "cov95_tot_pct": 95.37695,
+          "cov68_b_pct": 52.245,
+          "cov95_b_pct": 80.405,
+          "mean_sigma_eps_epi_pct": 0.09731638747718077,
+          "mean_sigma_eps_ale_pct": 0.8591240363832832,
+          "mean_sigma_b_tot_ppm": 31.926290646310918,
+          "elapsed_s": 601.47
+        },
+        "4": {
+          "n_campaigns": 10000.0,
+          "n_transits": 40000.0,
+          "n_bin_residuals": 20000000.0,
+          "chi2_nu_inst": 1.0713050891247982,
+          "chi2_nu_tot": 0.9915505028627228,
+          "cov68_inst_pct": 66.69915,
+          "cov95_inst_pct": 94.66319,
+          "cov68_tot_pct": 68.533,
+          "cov95_tot_pct": 95.53632,
+          "cov68_b_pct": 54.855,
+          "cov95_b_pct": 82.84,
+          "mean_sigma_eps_epi_pct": 0.10044482287083975,
+          "mean_sigma_eps_ale_pct": 0.7867644542287384,
+          "mean_sigma_b_tot_ppm": 30.149976784116454,
+          "elapsed_s": 1195.64
+        }
+      },
+      "100": {
+        "1": {
+          "n_campaigns": 10000.0,
+          "n_transits": 10000.0,
+          "n_bin_residuals": 1000000.0,
+          "chi2_nu_inst": 1.7127754077539046,
+          "chi2_nu_tot": 1.1117625584510595,
+          "cov68_inst_pct": 57.8731,
+          "cov95_inst_pct": 88.0342,
+          "cov68_tot_pct": 66.5362,
+          "cov95_tot_pct": 94.1452,
+          "cov68_b_pct": 49.51,
+          "cov95_b_pct": 77.22,
+          "mean_sigma_eps_epi_pct": 0.09046792118123267,
+          "mean_sigma_eps_ale_pct": 0.906399522549822,
+          "mean_sigma_b_tot_ppm": 31.94069625046723,
+          "elapsed_s": 59.44
+        },
+        "2": {
+          "n_campaigns": 10000.0,
+          "n_transits": 20000.0,
+          "n_bin_residuals": 2000000.0,
+          "chi2_nu_inst": 1.5151508511527487,
+          "chi2_nu_tot": 1.0346125044010692,
+          "cov68_inst_pct": 59.9441,
+          "cov95_inst_pct": 89.86645,
+          "cov68_tot_pct": 68.0195,
+          "cov95_tot_pct": 94.988,
+          "cov68_b_pct": 52.505,
+          "cov95_b_pct": 80.46,
+          "mean_sigma_eps_epi_pct": 0.0948482056418943,
+          "mean_sigma_eps_ale_pct": 0.8316029562436915,
+          "mean_sigma_b_tot_ppm": 32.014479421900425,
+          "elapsed_s": 120.82
+        },
+        "4": {
+          "n_campaigns": 10000.0,
+          "n_transits": 40000.0,
+          "n_bin_residuals": 4000000.0,
+          "chi2_nu_inst": 1.3448182365428447,
+          "chi2_nu_tot": 0.976373342192652,
+          "cov68_inst_pct": 62.152125,
+          "cov95_inst_pct": 91.6856,
+          "cov68_tot_pct": 69.286375,
+          "cov95_tot_pct": 95.645475,
+          "cov68_b_pct": 54.12,
+          "cov95_b_pct": 82.0725,
+          "mean_sigma_eps_epi_pct": 0.09775805862149245,
+          "mean_sigma_eps_ale_pct": 0.7572262661643953,
+          "mean_sigma_b_tot_ppm": 29.912695483005788,
+          "elapsed_s": 247.61
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "version": "2.0.0",
+  "background": "#FFFFFF",
+  "ink": "#1A1D21",
+  "gray_raw": "#6E737B",
+  "gray_dark": "#3B4048",
+  "gray_err": "#5D6470",
+  "grid": "#D4D8DE",
+  "primary_colors": {
+    "cerulean": "#1084B3",
+    "vermilion": "#B32A0E",
+    "cobalt": "#1616B3",
+    "ochre": "#B37D1F"
+  },
+  "auxiliary_colors": {
+    "cerulean_aux": "#5798B3",
+    "vermilion_aux": "#B46556",
+    "cobalt_aux": "#5A5AB0",
+    "ochre_aux": "#AB8F5E"
+  },
+  "semantic_roles": {
+    "corrected_spectrum_c": "#1084B3",
+    "auxiliary_planet_p": "#1616B3",
+    "stellar_factor_eps": "#B32A0E",
+    "external_benchmark_gp": "#B37D1F",
+    "ground_truth": "#1A1D21",
+    "raw_observations": "#6E737B"
+  },
+  "typography": {
+    "font_family": "serif",
+    "serif_fonts": ["STIXGeneral", "DejaVu Serif", "Times New Roman"],
+    "mathtext_fontset": "stix",
+    "pdf_fonttype": 42
+  },
+  "export": {
+    "png_dpi": 300,
+    "pdf_vector": true
+  }
+}

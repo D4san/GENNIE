@@ -1,0 +1,20 @@
+# Large model checkpoints (distributed via GitHub Releases and Zenodo)
+*.pt
+*.pth
+*.ckpt
+*.tmp
+
+# Generated notebook and script outputs
+outputs/
+
+# Python caches and packaging artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+build/
+dist/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,15 @@
+# Core runtime dependencies for GENNIE v1.0.0 inference and plots.
+# Tested reference environment:
+#   Python 3.12.7 | torch 2.5.1+cu121 | numpy 1.26.4 | scipy 1.13.1 | matplotlib 3.10.7
+
+torch>=2.1.0
+numpy>=1.24.0
+scipy>=1.10.0
+matplotlib>=3.7.0
+
+# Optional notebook execution and summary tables
+jupyter>=1.0.0
+ipykernel>=6.25.0
+nbformat>=5.9.0
+nbclient>=0.8.0
+pandas>=2.0.0

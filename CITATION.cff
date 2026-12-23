@@ -1,0 +1,51 @@
+cff-version: 1.2.0
+title: "GENNIE: General Exoplanet Neural Network for Inhomogeneity Extraction"
+message: "If you use GENNIE, the pre-trained model weights, or the decontaminated TRAPPIST-1 spectra in your research, please cite this release and the accompanying paper below."
+type: software
+authors:
+  - family-names: "Duque-Castaño"
+    given-names: "David S."
+    orcid: "https://orcid.org/0000-0003-3614-7904"
+    affiliation: "SEAP/FACom, Instituto de Física, Universidad de Antioquia, Medellín, Colombia"
+    email: "dsantiago.duque@udea.edu.co"
+  - family-names: "Zuluaga"
+    given-names: "Jorge I."
+    orcid: "https://orcid.org/0000-0003-4134-9615"
+    affiliation: "SEAP/FACom, Instituto de Física, Universidad de Antioquia, Medellín, Colombia"
+    email: "jorge.zuluaga@udea.edu.co"
+  - family-names: "Flor-Torres"
+    given-names: "Lauren"
+    orcid: "https://orcid.org/0000-0002-6140-3116"
+    affiliation: "SEAP/FACom, Instituto de Física, Universidad de Antioquia, Medellín, Colombia"
+    email: "lauren.flor@udea.edu.co"
+repository-code: "https://github.com/D4san/GENNIE"
+url: "https://github.com/D4san/GENNIE"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-23"
+# Replace with the reserved Zenodo DOI before final archival upload:
+# doi: "10.5281/zenodo.XXXXXXX"
+keywords:
+  - exoplanet atmospheres
+  - transmission spectroscopy
+  - stellar contamination
+  - M dwarf stars
+  - JWST
+  - deep learning
+  - attention networks
+preferred-citation:
+  type: article
+  title: "Revisiting the transmission spectra of TRAPPIST-1 planets: removing bidimensional stellar contamination via attention-based deep learning networks"
+  authors:
+    - family-names: "Duque-Castaño"
+      given-names: "David S."
+      orcid: "https://orcid.org/0000-0003-3614-7904"
+    - family-names: "Zuluaga"
+      given-names: "Jorge I."
+      orcid: "https://orcid.org/0000-0003-4134-9615"
+    - family-names: "Flor-Torres"
+      given-names: "Lauren"
+      orcid: "https://orcid.org/0000-0002-6140-3116"
+  year: 2026
+  journal: "The Astrophysical Journal Supplement Series (submitted)"
+  notes: "Accompanies the GENNIE v1.0.0 release."

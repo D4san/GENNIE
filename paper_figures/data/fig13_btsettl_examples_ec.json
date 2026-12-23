@@ -1,0 +1,68 @@
+{
+  "operation": "evaluate_btsettl_examples_ec_exp13",
+  "checkpoint_sha256": "231703a22ee4c7c550cc0098f18b84ef414f91f88fa31a5ffff87155ffb12eee",
+  "training_config": {
+    "counts_by_j_train": {
+      "1": 90000,
+      "2": 135000,
+      "4": 135000
+    },
+    "counts_by_j_val": {
+      "1": 1024,
+      "2": 1024,
+      "4": 1024
+    },
+    "campaigns_per_epoch": 360000,
+    "spectra_per_epoch": 900000,
+    "epochs": 25,
+    "eval_every": 2,
+    "batch_size": 128,
+    "resolutions_train": [
+      500,
+      300,
+      100,
+      50,
+      25
+    ],
+    "lr_encoder": 0.00015,
+    "lr_multivisit_and_decoders": 0.0003,
+    "grad_clip": 1.0,
+    "warmup_epochs": 2,
+    "w_p": 1.0,
+    "w_eps": 2.0,
+    "w_b": 1.0,
+    "w_obs": 1.0,
+    "adaptive_noise": true,
+    "apply_grid_aug": true,
+    "use_augmented_stars": true,
+    "u_sig_mode": "log",
+    "seed": 42
+  },
+  "seed": 8665,
+  "n_bins": 500,
+  "j_visits": 4,
+  "planet_id": 6720,
+  "results": {
+    "bt_ex50": {
+      "P_ppm": 15.399065971374512,
+      "C_nf_ppm": 79.77249908447266,
+      "p_max_abs_diff_ppm": 0.0,
+      "epsilon_first_max_abs_diff": 0.0,
+      "c_max_abs_diff_ppm": 0.0
+    },
+    "bt_ex55": {
+      "P_ppm": 12.144696235656738,
+      "C_nf_ppm": 43.740291595458984,
+      "p_max_abs_diff_ppm": 0.0,
+      "epsilon_first_max_abs_diff": 0.0,
+      "c_max_abs_diff_ppm": 0.0
+    },
+    "bt_ex": {
+      "P_ppm": 16.273483276367188,
+      "C_nf_ppm": 245.18243408203125,
+      "p_max_abs_diff_ppm": 0.0,
+      "epsilon_first_max_abs_diff": 0.0,
+      "c_max_abs_diff_ppm": 0.0
+    }
+  }
+}

@@ -1,0 +1,41 @@
+# Publication style sheet for GENNIE figures (generated from configs/visual_style.json).
+font.family: serif
+font.serif: STIXGeneral, DejaVu Serif, Times New Roman
+mathtext.fontset: stix
+font.size: 13
+axes.labelsize: 14
+axes.titlesize: 14
+figure.titlesize: 16
+xtick.labelsize: 12
+ytick.labelsize: 12
+legend.fontsize: 12
+legend.title_fontsize: 12.5
+axes.linewidth: 1.1
+axes.spines.top: False
+axes.spines.right: False
+axes.grid: False
+axes.unicode_minus: True
+lines.linewidth: 2.0
+lines.markersize: 5.0
+xtick.direction: out
+ytick.direction: out
+xtick.major.size: 5.0
+ytick.major.size: 5.0
+xtick.major.width: 1.0
+ytick.major.width: 1.0
+legend.frameon: False
+figure.figsize: 7.5, 4.8
+figure.constrained_layout.use: True
+savefig.bbox: tight
+svg.fonttype: none
+pdf.fonttype: 42
+axes.edgecolor: 1A1D21
+axes.labelcolor: 1A1D21
+text.color: 1A1D21
+xtick.color: 1A1D21
+ytick.color: 1A1D21
+figure.facecolor: FFFFFF
+axes.facecolor: FFFFFF
+savefig.facecolor: FFFFFF
+axes.prop_cycle: cycler('color', ['1084B3', 'B32A0E', '1616B3', 'B37D1F', '5798B3', 'B46556', '5A5AB0', 'AB8F5E'])
+savefig.dpi: 300

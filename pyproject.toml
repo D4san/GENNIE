@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gennie"
+version = "1.0.0"
+description = "General Exoplanet Neural Network for Inhomogeneity Extraction: multi-visit stellar-contamination correction for JWST/NIRSpec PRISM transmission spectra."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+    { name = "David S. Duque-Castaño", email = "dsantiago.duque@udea.edu.co" },
+    { name = "Jorge I. Zuluaga", email = "jorge.zuluaga@udea.edu.co" },
+    { name = "Lauren Flor-Torres", email = "lauren.flor@udea.edu.co" },
+]
+keywords = [
+    "exoplanets",
+    "transmission-spectroscopy",
+    "stellar-contamination",
+    "jwst",
+    "deep-learning",
+    "attention-networks",
+]
+dependencies = [
+    "torch>=2.1.0",
+    "numpy>=1.24.0",
+    "scipy>=1.10.0",
+    "matplotlib>=3.7.0",
+]
+
+[project.optional-dependencies]
+notebook = [
+    "jupyter>=1.0.0",
+    "ipykernel>=6.25.0",
+    "nbformat>=5.9.0",
+    "nbclient>=0.8.0",
+    "pandas>=2.0.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "flake8>=7.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/D4san/GENNIE"
+Repository = "https://github.com/D4san/GENNIE"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
