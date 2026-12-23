@@ -1,6 +1,6 @@
 # Paper Figures and Supporting Data
 
-These 16 PDFs match the files referenced by `manuscript-v1.tex` byte for byte. The repository filenames follow the order in the compiled manuscript. The last column gives the original names in the manuscript’s `figures/` directory.
+These 16 PDFs are the manuscript figures. The repository filenames follow their order in the compiled manuscript. The last column gives the original manuscript source filenames.
 
 Seven figures have supporting arrays in [NumPy format](data/README.md). The JWST notebooks rerun inference and produce their own plots. Use the archived PDFs for the manuscript layouts.
 

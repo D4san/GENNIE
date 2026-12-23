@@ -174,7 +174,7 @@ def plot_trappist1e_gennie_outputs(
     stem: str = "trappist1e_gennie_inferred_outputs",
     show: bool = True,
 ) -> plt.Figure:
-    """Plot GENNIE's inferred chromatic stellar factors and additive visit offsets.
+    """Plot GENNIE's stellar factors, visit offsets and auxiliary spectrum.
 
     Parameters
     ----------
@@ -190,18 +190,16 @@ def plot_trappist1e_gennie_outputs(
     Returns
     -------
     plt.Figure
-        Two-panel figure showing ``epsilon_eff(lambda)`` (left) and ``b_hat`` (right).
+        Figure with effective stellar factors, visit offsets and the auxiliary spectrum.
     """
     apply_gennie_style()
     wl = result.wl_um
     n_vis = result.y_obs_ppm.shape[0]
-    fig, (ax_eps, ax_b) = plt.subplots(
-        1,
-        2,
-        figsize=(11.5, 4.2),
-        gridspec_kw={"width_ratios": [2.25, 1.0]},
-        constrained_layout=True,
-    )
+    fig = plt.figure(figsize=(11.5, 7.4), constrained_layout=True)
+    grid = fig.add_gridspec(2, 2, width_ratios=[2.25, 1.0])
+    ax_eps = fig.add_subplot(grid[0, 0])
+    ax_b = fig.add_subplot(grid[0, 1])
+    ax_p = fig.add_subplot(grid[1, :])
 
     ax_eps.axhline(
         1.0,
@@ -288,6 +286,20 @@ def plot_trappist1e_gennie_outputs(
     ax_b.set_xlabel(r"Inferred baseline offset $\hat{b}_j$ [ppm]")
     ax_b.set_title(r"Visit Photometric Offsets $\hat{b}_j$", loc="left")
     ax_b.grid(True, axis="x", color=C_GRID, linewidth=0.5, alpha=0.75)
+
+    wl_500 = result.wl_500_um
+    p_500 = result.p_hat_500_ppm
+    sigma_p_500 = result.sigma_p_500_ppm
+    ax_p.plot(wl_500, p_500, color=C_CERU, linewidth=1.8, label="Auxiliary reconstruction")
+    ax_p.fill_between(wl_500, p_500 - sigma_p_500, p_500 + sigma_p_500,
+                      color=C_CERU, alpha=0.18, label=r"Marginal $1\sigma$")
+    ax_p.set_xscale("log")
+    ax_p.set_xlim(0.60, 5.30)
+    ax_p.set_xlabel(r"Wavelength [$\mu$m]")
+    ax_p.set_ylabel("Transit depth [ppm]")
+    ax_p.set_title(r"Auxiliary planetary reconstruction $\hat{P}_{500}$", loc="left")
+    ax_p.grid(True, color=C_GRID, linewidth=0.5, alpha=0.75)
+    ax_p.legend(fontsize=8)
 
     if save_dir is not None:
         export_figure_dual(fig, save_dir, stem, close=not show)
