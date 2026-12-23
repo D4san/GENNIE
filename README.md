@@ -92,7 +92,7 @@ result.export_poseidon_dat("outputs/trappist1e_gennie.dat")
 
 - **Notebooks:** Start with [`01_quickstart_trappist1e.ipynb`](notebooks/01_quickstart_trappist1e.ipynb) to learn the API, then open [`02_jwst_trappist1_science_results.ipynb`](notebooks/02_jwst_trappist1_science_results.ipynb) to reproduce the JWST analysis across TRAPPIST-1b, c, d, and e.
 - **Decontaminated Spectra:** Ready-to-use CSVs (`wavelength_um,half_width_um,depth_ppm,sigma_tot_ppm`) are located in [`data/decontaminated_spectra/`](data/decontaminated_spectra/). See [`data/README.md`](data/README.md) for format details and third-party data citations.
-- **Paper Figures:** All 16 PDF figures and compact numerical caches (`.json` / `.npz`) are indexed in [`paper_figures/README.md`](paper_figures/README.md).
+- **Paper Figures:** All 16 PDF figures and compact, directly plottable `.npz` data archives (`~243 KB` total) are indexed in [`paper_figures/README.md`](paper_figures/README.md).
 
 ## Running Tests
 

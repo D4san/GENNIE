@@ -4,7 +4,7 @@ This directory contains the published JWST/NIRSpec PRISM spectra analyzed in the
 
 ## Structure
 
-- `observations/`: Published raw spectra used as inputs to GENNIE (`~47 KB` total).
+- [`observations/`](observations/): Published raw spectra used as inputs to GENNIE (`~47 KB` total). See [`observations/README.md`](observations/README.md) for a file-by-file attribution table with journal citations, DOIs, and Zenodo records.
   - `trappist-1b/T1b_2024-07-09_Rathcke2025_PRISM.txt` (362 bins, 1 visit)
   - `trappist-1c/T1c_2024-07-09_Rathcke2025_PRISM.txt` (362 bins, 1 visit)
   - `trappist-1d/T1d_2022-11-05_2022-11-09_PiauletGhorayeb2025_TableB2.csv` (24 bins, 2 visits)
@@ -35,9 +35,9 @@ Always treat the native-bin decontaminated spectrum `C` (in `decontaminated_spec
 
 ## Third-Party Data Attribution
 
-The raw observational files inside `observations/` are redistributed solely for reproducibility and are **not** covered by the MIT License of the GENNIE software. Please cite their primary publications:
+The raw observational files inside `observations/` are redistributed solely for reproducibility and are **not** covered by the MIT License of the GENNIE software. Please cite their primary publications and data archives:
 
-- **TRAPPIST-1e (DREAMS, 4 visits + FLATLINE GP benchmark):** Espinoza et al. (2025), ApJL 990, L52; Zenodo `10.5281/zenodo.16125662`.
-- **TRAPPIST-1d (2 visits):** Piaulet-Ghorayeb et al. (2025), ApJ 990, 146 (`arXiv:2508.08416`, Table B2).
-- **TRAPPIST-1b and 1c (back-to-back transits):** Rathcke et al. (2025), ApJL 979, L18; Zenodo `10.5281/zenodo.14644472`.
-- **Catalog geometric reference depths and orbital parameters:** Agol et al. (2021), PSJ 2, 1 (`10.3847/PSJ/abd022`).
+- **TRAPPIST-1e (DREAMS, 4 visits + FLATLINE GP benchmark):** Espinoza et al. (2025), *ApJL*, 990, L52 (`doi:10.3847/2041-8213/adf42e`, `arXiv:2509.05414`); data archive on Zenodo (`doi:10.5281/zenodo.16125662`) and GitHub (`nespinoza/TRAPPIST-1e-GTO-2025`).
+- **TRAPPIST-1d (2 visits):** Piaulet-Ghorayeb et al. (2025), *ApJ*, 989, 181 (`doi:10.3847/1538-4357/adf207`, `arXiv:2508.08416`, Table B2; CC BY 4.0).
+- **TRAPPIST-1b and 1c (back-to-back transits):** Rathcke et al. (2025), *ApJL*, 979, L19 (`doi:10.3847/2041-8213/ada5c7`, `arXiv:2412.16541`); data archive on Zenodo (`doi:10.5281/zenodo.14644472`; CC BY 4.0).
+- **Catalog geometric reference depths and orbital parameters:** Agol et al. (2021), *PSJ*, 2, 1 (`doi:10.3847/PSJ/abd022`, Tables 2, 5, 6, and 7).
