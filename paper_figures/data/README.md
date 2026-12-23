@@ -1,6 +1,6 @@
 # Figure Plot Data (`.npz`)
 
-All quantitative benchmark figures from the paper are stored here in a **single uniform format**: compressed NumPy archives (`.npz`, no pickles, `allow_pickle=False`). Every array contains only the values needed to plot that figure, with units encoded directly in the key name (`_um`, `_ppm`, `_pct`).
+These seven compressed NumPy archives contain plot data for the figures identified in the [figure index](../README.md). Load them with `numpy.load(..., allow_pickle=False)`. Key suffixes `_um`, `_ppm`, and `_pct` indicate micrometres, parts per million, and percent. Stellar factors (`eps`) and their uncertainties without a unit suffix are dimensionless. The `chi2` and `z` statistics are dimensionless. The `resolutions` and `j_values` axes count wavelength bins and visits, respectively.
 
 ## Quick Plot Example
 
@@ -9,19 +9,19 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 # Example 1: Coarse-binning sweep from Fig. 15
-d15 = np.load("paper_figures/data/fig15_data.npz")
-plt.plot(d15["sweep_inv_n"], d15["sweep_rmse_eps_pct"], "o-", label="All")
-plt.plot(d15["sweep_inv_n"], d15["sweep_rmse_eps_compensated_pct"], "s--", label="IR compensated")
-plt.xticks(d15["sweep_inv_n"], d15["sweep_n_bins"])
+with np.load("paper_figures/data/fig15_data.npz", allow_pickle=False) as d15:
+    plt.plot(d15["sweep_inv_n"], d15["sweep_rmse_eps_pct"], "o-", label="All")
+    plt.plot(d15["sweep_inv_n"], d15["sweep_rmse_eps_compensated_pct"], "s--", label="IR compensated")
+    plt.xticks(d15["sweep_inv_n"], d15["sweep_n_bins"])
 plt.xlabel("Input N [bins] (linear in 1/N)")
 plt.ylabel("RMSE(eps_hat) [%]")
 plt.legend()
 plt.show()
 
 # Example 2: 7-planet airless chi2_nu_tot matrix from Fig. 16
-d16 = np.load("paper_figures/data/fig16_data.npz")
-print(d16["planets"])             # ['b' 'c' 'd' 'e' 'f' 'g' 'h']
-print(d16["airless_chi2_nu_tot"].shape)  # (7 planets, 6 N-bins, 4 J-visits)
+with np.load("paper_figures/data/fig16_data.npz", allow_pickle=False) as d16:
+    print(d16["planets"])                    # ['b' 'c' 'd' 'e' 'f' 'g' 'h']
+    print(d16["airless_chi2_nu_tot"].shape)  # (7 planets, 6 bin counts, 4 visit counts)
 ```
 
 ## Archive Contents

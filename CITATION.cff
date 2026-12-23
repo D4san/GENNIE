@@ -22,9 +22,6 @@ repository-code: "https://github.com/D4san/GENNIE"
 url: "https://github.com/D4san/GENNIE"
 license: MIT
 version: "1.0.0"
-date-released: "2026-12-23"
-# Replace with the reserved Zenodo DOI before final archival upload:
-# doi: "10.5281/zenodo.XXXXXXX"
 keywords:
   - exoplanet atmospheres
   - transmission spectroscopy
@@ -47,5 +44,4 @@ preferred-citation:
       given-names: "Lauren"
       orcid: "https://orcid.org/0000-0002-6140-3116"
   year: 2026
-  journal: "The Astrophysical Journal Supplement Series (submitted)"
-  notes: "Accompanies the GENNIE v1.0.0 release."
+  notes: "Manuscript accompanying GENNIE v1.0.0."

@@ -2,85 +2,49 @@
 
 **General Exoplanet Neural Network for Inhomogeneity Extraction**
 
-`GENNIE` is a hierarchical attention neural network designed to decontaminate multi-visit JWST/NIRSpec PRISM transmission spectra ($0.6\text{--}5.3\;\mu\mathrm{m}$) affected by the transit light source effect (TLSE) and visit-level photometric offsets without per-target retraining.
+GENNIE uses a pretrained attention network to estimate stellar contamination and visit-level offsets in JWST/NIRSpec PRISM transmission spectra over 0.6–5.3 µm. This repository accompanies *Revisiting the transmission spectra of TRAPPIST-1 planets: removing bidimensional stellar contamination via attention-based deep learning networks* by Duque-Castaño, Zuluaga, and Flor-Torres.
 
-This `v1.0.0` release accompanies the submitted ApJS paper *"Revisiting the transmission spectra of TRAPPIST-1 planets: removing bidimensional stellar contamination via attention-based deep learning networks"* (Duque-Castaño, Zuluaga, & Flor-Torres). It provides the frozen inference package, model weights (via GitHub Release and Zenodo), all 16 paper figures with compact supporting numerical arrays, the published JWST observations analyzed in the paper, clean decontaminated spectra for TRAPPIST-1b, c, d, and e, and two executed Jupyter notebooks.
+## Start here
 
-## Scientific Products
+| I want to… | Open |
+| --- | --- |
+| Use the corrected TRAPPIST-1b, c, d, or e spectra | [Data and CSV schema](data/README.md) |
+| Try the frozen model on four visits of TRAPPIST-1e | [Quickstart notebook](notebooks/01_quickstart_trappist1e.ipynb) |
+| Repeat the JWST inference for all four planets | [JWST results notebook](notebooks/02_jwst_trappist1_science_results.ipynb) |
+| Find a manuscript figure or its archived plot data | [Figure index](paper_figures/README.md) |
 
-For each visit $j \in \{1, \dots, J\}$ and native spectral bin $k \in \{1, \dots, N\}$, GENNIE models the observed transit depth as:
+## Install and run
 
-$$y_{j,k} = \varepsilon_{\mathrm{eff},j,k}\,P_k + b_j + \eta_{j,k},$$
+Use Python 3.10 or later. The reference environment is Python 3.12.7 and PyTorch 2.5.1. Open a terminal in the extracted archive or local checkout, next to `pyproject.toml`, and run:
 
-and returns:
-
-1. **Native-bin decontaminated spectrum ($C_{j,k}$, primary science product):**
-   $$C_{j,k} = \frac{y_{j,k} - \widehat{b}_j}{\widehat{\varepsilon}_{\mathrm{eff},j,k}},$$
-   evaluated directly on the observational bins with propagated marginal uncertainties (`sigma_c_tot_ppm`). Noisy negative depths are preserved without clipping.
-2. **Effective chromatic contamination factor ($\widehat{\varepsilon}_{\mathrm{eff},j,k}$):** the ratio of contaminated to clean transit depth integrated across each native bin, plus the underlying 500-bin stellar curve $\widehat{\varepsilon}_{j}$.
-3. **Baseline offset ($\widehat{b}_j$) and auxiliary spectrum ($\widehat{P}_{500}$):** $\widehat{P}_{500}$ is an internal diagnostic reconstruction constrained to the training chemistry library. Never treat $\widehat{P}_{500}$, $C$, and the raw visits as independent observations in a retrieval.
-
-## Repository Layout
-
-```text
-GENNIE/
-|-- README.md
-|-- LICENSE                         # MIT code license + third-party data notice
-|-- CITATION.cff                    # Machine-readable citation metadata
-|-- pyproject.toml                  # Minimal inference package configuration
-|-- requirements.txt                # Runtime dependencies
-|-- configs/                        # Matplotlib style and colorblind-safe palette
-|-- model-parameters/               # Target folder for gennie_trappist1_prism_v1.pt
-|-- scripts/
-|   `-- download_weights.py         # Downloads and SHA-256-verifies frozen weights
-|-- src/gennie/                     # Clean inference, catalog, operators, and plotting
-|-- data/
-|   |-- observations/               # Published JWST/NIRSpec PRISM inputs (1b, 1c, 1d, 1e)
-|   `-- decontaminated_spectra/     # One uniform CSV per planet (b, c, d, e)
-|-- paper_figures/
-|   |-- fig01_*.pdf ... fig16_*.pdf # All 16 active PDF figures in paper order
-|   `-- data/                       # Compact JSON/NPZ arrays behind paper figures
-|-- notebooks/
-|   |-- 01_quickstart_trappist1e.ipynb
-|   `-- 02_jwst_trappist1_science_results.ipynb
-`-- tests/                          # Unit, checkpoint, and JWST parity tests
+```sh
+python -m pip install -e ".[notebook]"
+python scripts/download_weights.py --verify-only
+python -m jupyter lab notebooks
 ```
 
-## Quick Setup (3 Steps)
+The archive includes the frozen checkpoint. For a Git checkout, obtain it as described in [Model parameters](model-parameters/README.md) before running the verification command. Select the Python environment where you installed GENNIE as the notebook kernel. CUDA is optional. To run the tests, install `".[dev]"` in editable mode as well and run `python -m pytest -q`.
 
-Requires Python 3.10+ (tested on Python 3.12.7 with PyTorch 2.5.1).
-
-```bash
-git clone https://github.com/D4san/GENNIE.git
-cd GENNIE
-pip install -e ".[notebook]"
-python scripts/download_weights.py
-```
-
-The checkpoint `gennie_trappist1_prism_v1.pt` (`103.68 MB`, SHA-256 `231703a22ee4c7c550cc0098f18b84ef414f91f88fa31a5ffff87155ffb12eee`) exceeds GitHub's 100 MB Git file limit, so it is distributed as a GitHub Release asset and inside the Zenodo archive rather than committed directly to Git. See [`model-parameters/README.md`](model-parameters/README.md).
-
-## Minimal Python Usage
+## Run inference from Python
 
 ```python
 from gennie import (
-    DEFAULT_PATHS,
     decontaminate_campaign,
     load_gennie,
     load_trappist1e_dreams,
     planet_catalog_depth_and_sigma,
 )
 
-dreams = load_trappist1e_dreams()
+observations = load_trappist1e_dreams()
 d_ref, sigma_d_ref, _ = planet_catalog_depth_and_sigma("e")
-
-model, stats, _ = load_gennie(DEFAULT_PATHS.model_path)
+model, stats, _ = load_gennie()
 result = decontaminate_campaign(
     model,
     stats,
-    wl_um=dreams["wl_um"],
-    edges_um=dreams["edges_um"],
-    y_ppm=dreams["y_ppm"],
-    yerr_ppm=dreams["yerr_ppm"],
+    wl_um=observations["wl_um"],
+    edges_um=observations["edges_um"],
+    y_ppm=observations["y_ppm"],
+    yerr_ppm=observations["yerr_ppm"],
     d_ref_ppm=d_ref * 1e6,
     sigma_d_ref_ppm=sigma_d_ref * 1e6,
 )
@@ -88,34 +52,19 @@ print(result.format_summary())
 result.export_poseidon_dat("outputs/trappist1e_gennie.dat")
 ```
 
-## Included Scientific Products and Figures
+The primary result is the corrected depth on each visit's native bins,
+$C_{j,k} = (y_{j,k} - \widehat{b}_j)/\widehat{\varepsilon}_{\mathrm{eff},j,k}$.
+The four CSVs contain the single-visit or inverse-variance combined $C$ and marginal per-bin uncertainties. An uncertainty column provides no inter-bin covariance. Use $C$ for atmospheric retrieval and keep the 500-bin reconstruction $\widehat{P}_{500}$ as a model diagnostic. The corrected and raw spectra share the same observations, so include only one of them in a given likelihood.
 
-- **Notebooks:** Start with [`01_quickstart_trappist1e.ipynb`](notebooks/01_quickstart_trappist1e.ipynb) to learn the API, then open [`02_jwst_trappist1_science_results.ipynb`](notebooks/02_jwst_trappist1_science_results.ipynb) to reproduce the JWST analysis across TRAPPIST-1b, c, d, and e.
-- **Decontaminated Spectra:** Ready-to-use CSVs (`wavelength_um,half_width_um,depth_ppm,sigma_tot_ppm`) are located in [`data/decontaminated_spectra/`](data/decontaminated_spectra/). See [`data/README.md`](data/README.md) for format details and third-party data citations.
-- **Paper Figures:** All 16 PDF figures and compact, directly plottable `.npz` data archives (`~243 KB` total) are indexed in [`paper_figures/README.md`](paper_figures/README.md).
+### Where the code lives
 
-## Running Tests
+- [`observations.py`](src/gennie/observations.py) reads the published spectra and returns wavelengths, bin edges, transit depths, and uncertainties. [`catalog.py`](src/gennie/catalog.py) supplies the Agol et al. reference depths.
+- [`inference.py`](src/gennie/inference.py) exposes `load_gennie()`, `decontaminate_campaign()`, and `DecontaminationResult`. Read `decontaminate_campaign()` first to follow the calculation from observations to corrected spectra.
+- [`architecture.py`](src/gennie/architecture.py) defines the pretrained network and its input tokens, prediction heads, and Monte Carlo passes. [`operators.py`](src/gennie/operators.py) handles wavelength bins, their projections, the effective contamination factor, and inverse-variance combination.
+- [`plotting/`](src/gennie/plotting/) turns the result objects into notebook plots. [`paths.py`](src/gennie/paths.py) documents where the package reads inputs and writes generated outputs.
 
-```bash
-pytest -q
-```
+## Scope and citation
 
-## Roadmap (Upcoming Releases)
+Version 1.0.0 covers frozen inference, the observational analysis notebooks, four corrected spectra, 16 manuscript PDFs, and numerical arrays for seven figures. The [figure index](paper_figures/README.md) identifies the available materials for each figure. The synthetic training pipeline, full benchmark regeneration, standalone $\epsilon$-ECLIPSE simulator, and POSEIDON retrieval workflow remain outside this release.
 
-This initial `v1.0.0` release focuses on fast, clean inference and access to the paper's key scientific products. Planned follow-up updates include:
-
-1. **Full training and validation pipelines:** scripts and notebooks to regenerate synthetic multi-visit campaigns, train `GENNIE` from scratch, reproduce out-of-distribution tests (`BT-Settl`, excluded $N+1$ molecules, coarse bins and correlated noise, and the 7-planet transfer matrix), and rebuild all paper figures.
-2. **Standalone `epsilon-eclipse` Python library:** a lightweight, separate open-source package (`pip install epsilon-eclipse`, with no PyTorch dependency) exposing the bidimensional $\epsilon$-`ECLIPSE` stellar contamination model for general exoplanet studies, released under the MIT License preserving Viktor Y. D. Sumida's original MIT notice for `ECLIPSE-Xlambda`.
-
-## Citation
-
-If you use `GENNIE`, its weights, or the decontaminated TRAPPIST-1 spectra, please cite:
-
-- Duque-Castaño, D. S., Zuluaga, J. I., & Flor-Torres, L. (2026), *"Revisiting the transmission spectra of TRAPPIST-1 planets: removing bidimensional stellar contamination via attention-based deep learning networks"*, ApJS (submitted).
-- Software and weights archive: Zenodo DOI `10.5281/zenodo.XXXXXXX` (placeholder until DOI reservation is finalized).
-
-Machine-readable metadata is provided in [`CITATION.cff`](CITATION.cff).
-
-## License
-
-The `GENNIE` source code is released under the [MIT License](LICENSE). Published observational spectra inside `data/observations/` remain subject to their original authors' licenses and citation terms (see [`data/README.md`](data/README.md)).
+If you use GENNIE or the corrected spectra, cite the matching software release and the accompanying manuscript. See [`CITATION.cff`](CITATION.cff) for author and version metadata. The [MIT license](LICENSE) applies to the source code. The [observation inventory](data/observations/README.md) gives the third-party data citations and terms.

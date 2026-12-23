@@ -9,7 +9,7 @@ This directory contains the published JWST/NIRSpec PRISM spectra analyzed in the
   - `trappist-1c/T1c_2024-07-09_Rathcke2025_PRISM.txt` (362 bins, 1 visit)
   - `trappist-1d/T1d_2022-11-05_2022-11-09_PiauletGhorayeb2025_TableB2.csv` (24 bins, 2 visits)
   - `trappist-1e/T1e_*.txt` (67 bins, 4 DREAMS visits)
-  - `trappist-1e/gp-decontaminated/tspectra_decontaminated_corrected_flat_JWST-CLR-R10000.txt` (published combined FLATLINE GP benchmark spectrum for visual comparison)
+  - `trappist-1e/gp-decontaminated/tspectra_decontaminated_corrected_flat_JWST-CLR-R10000.txt` (published combined FLATLINE GP comparison spectrum, derived from the same four visits)
 - `decontaminated_spectra/`: One clean, uniform CSV file per planet containing the native-bin decontaminated spectrum `C` (or inverse-variance combination across visits) with total propagated marginal uncertainties.
   - `trappist1b_gennie.csv` (362 bins, 1 visit)
   - `trappist1c_gennie.csv` (362 bins, 1 visit)
@@ -29,9 +29,9 @@ Every file uses the same four numeric columns (with `#` metadata comment headers
 
 To convert into dimensionless transit-depth fractions `(R_p / R_*)^2` (for example, when loading into `POSEIDON`), multiply `depth_ppm` and `sigma_tot_ppm` by `1e-6`.
 
-## Important Scientific Usage Note
+## Using the corrected spectra
 
-Always treat the native-bin decontaminated spectrum `C` (in `decontaminated_spectra/*.csv`) as the primary science product. Do **not** combine `C`, the auxiliary diagnostic reconstruction `P_hat`, and the raw visits as independent datasets inside a single atmospheric retrieval, as they derive from the same underlying photons. Note also that `sigma_tot_ppm` reports marginal per-bin uncertainties rather than a full inter-bin covariance matrix.
+Use the native-bin decontaminated spectrum `C` in `decontaminated_spectra/*.csv` for atmospheric retrieval. The raw visits, `C`, and the model's auxiliary reconstruction `P_hat` share the underlying measurements. The column `sigma_tot_ppm` gives the marginal uncertainty in each bin. The files contain four columns and provide no inter-bin covariance.
 
 ## Third-Party Data Attribution
 
