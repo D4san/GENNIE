@@ -120,13 +120,13 @@ Designing and testing a practical decontamination method requires a benchmark sy
 
 \autoref{tab:trappist1_system} summarizes the fundamental physical and orbital parameters of the seven planets together with their published JWST observational status. We adopted the photodynamic solution of \citet{agol2021}, which provides a homogeneous set of orbital and planetary properties across all seven \exo{TRAPPIST-1}{}{} planets. % Subsequent observations corroborate these parameters: radial-velocity monitoring with SPIRou and NIRPS detects the combined planetary signal when relative masses are fixed from transit timing variations (TTVs), yielding a mass scale for \exo{TRAPPIST-1}{}{b} of $1.31 \pm 0.29\,M_\oplus$ that agrees with $1.374 \pm 0.069\,M_\oplus$ from \citet{agol2021} \citep{lheureux2026trappist1rv}. Likewise, the JWST spectral energy distribution measured by \citet{davoudi2024trappist1} gives $T_{\mathrm{eff}}=2569 \pm 28\;\mathrm{K}$, consistent with the $2566\;\mathrm{K}$ host-star temperature adopted in our simulations.
 
-\begin{table*}[tbp]
+\begin{table*}[ht!]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3.8pt}
 \caption{Parameters and JWST Status of the \exo{TRAPPIST-1}{}{} Planets}
 \label{tab:trappist1_system}
-\begin{tabularx}{\textwidth}{@{}lccccccc>{\raggedright\arraybackslash}X@{}}
+\begin{tabular}{lcccccccp{5.2cm}}
 \hline\hline
 Planet & $P_{\mathrm{orb}}$ & $R_p$ & $M_p$ & $D_{\mathrm{ref}} \pm \Delta D_{\mathrm{ref}}$ & $\Delta D_{\mathrm{ref}}/D_{\mathrm{ref}}$ & $T_{14}$ & $b_{\mathrm{imp}}$ & JWST Status \\
  & [d] & [$R_\oplus$] & [$M_\oplus$] & [ppm] & [\%] & [min] & [--] & (summary) \\
@@ -139,7 +139,7 @@ Planet & $P_{\mathrm{orb}}$ & $R_p$ & $M_p$ & $D_{\mathrm{ref}} \pm \Delta D_{\m
 \exo{TRAPPIST-1}{}{g} & 12.35 & $1.129^{+0.015}_{-0.014}$ & $1.321 \pm 0.038$ & $7555 \pm 92$ & 1.22 & 68.24 & 0.379 & Archival PRISM. Conference results [11, 12] \\
 \exo{TRAPPIST-1}{}{h} & 18.77 & $0.755 \pm 0.014$ & $0.326 \pm 0.020$ & $3375 \pm 101$ & 2.99 & 76.16 & 0.378 & Two PRISM visits (flare + b). Flat best fit; low-MMW limits [16] \\
 \hline
-\end{tabularx}
+\end{tabular}
 \tablecomments{Adopted from \citet{agol2021}. The tabulated properties are: $P_\mathrm{orb}$ orbital period; $R_\mathrm{p}$ best-fit spherical planetary radius; $M_\mathrm{p}$ planetary mass; $D_\mathrm{ref}, \Delta D_\mathrm{ref}$ reference transit depth and error; $\Delta D_\mathrm{ref}/D_\mathrm{ref}$ relative depth uncertainty; $T_{14}$ transit total duration; $b_\mathrm{imp}$ transit impact parameter. The last column summarizes published JWST observational constraints. References: [1]~\citet{lim2023}; [2]~\citet{rathcke2025}; [3]~\citet{gillon2025phase}; [4]~\citet{radica2025c}; [5]~\citet{rathcke2026}; [6]~\citet{piaulet2025}; [7]~\citetalias{espinoza2025}; [8]~\citet{glidden2025}; [9]~\citet{allen2026}; [10]~\citet{lim2026}; [11]~\citet{stsci2589}; [12]~\citet{benneke2024t1g}; [13]~\citet{greene2023}; [14]~\citet{ducrot2025}; [15]~\citet{zieba2023}; [16]~\citet{peacock2026}.}
 \end{table*}
 
@@ -993,12 +993,13 @@ The authors reviewed and verified all material prepared with these tools, checki
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section*{Data Availability}
 
-% Reserved Zenodo DOI for GENNIE v1.0.0: 10.5281/zenodo.25566641.
 The public \href{https://github.com/D4san/GENNIE}{GENNIE repository}
 provides the inference code, two Jupyter notebooks, the corrected native-bin
 transmission spectra of TRAPPIST-1 b, c, d, and e, the manuscript figures, and
 numerical arrays for seven figures. The frozen PyTorch checkpoint is attached
 to the \href{https://github.com/D4san/GENNIE/releases/tag/v1.0.0}{v1.0.0 release}.
+The complete v1.0.0 package, including the checkpoint, is archived on Zenodo
+\citep{duquecastano2026gennie}.
 The quickstart notebook in \texttt{notebooks/} demonstrates joint inference
 on the four TRAPPIST-1 e visits. The original observations are available from
 \citet{rathcke2025}, \citet{piaulet2025}, and \citet{espinoza2025}.
@@ -1120,13 +1121,13 @@ Panel~(A) presents the M8V photosphere ($2600\;\mathrm{K}$), whose deep stellar 
 
 This section provides a self-contained account of how \GENNIE ($27.2 \times 10^6$ parameters) works, detailing its two hierarchical attention stages, output decoders, and training hyperparameters. It complements the overview in \autoref{sec:arquitectura_atencion}, which we recommend reading before reading the details presented here. Given the complexity of the notation, we follow the approach used in \autoref{tab:symbols} and \autoref{tab:symbols_gennie}: \autoref{tab:architecture_summary} lists each module’s input and output dimensions and describes its function. To complement \autoref{fig:arch_gennie}, we provide a more detailed block diagram in \autoref{fig:intratransit_attention}, which depicts the five stages of the pipeline from left to right. In what follows, some details of the formalism are easier to understand by consulting both the table and the block diagram.
 
-\begin{table*}[tbp]
+\begin{table*}[ht!]
 \centering
 \small
 \setlength{\tabcolsep}{5pt}
 \caption{Architectural Modules of \GENNIE}
 \label{tab:architecture_summary}
-\begin{tabularx}{\textwidth}{@{}lll>{\raggedright\arraybackslash}X@{}}
+\begin{tabular}{lllp{0.40\textwidth}}
 \hline\hline
 Module & Input & Output & Specification and Functional Role \\
 \hline
@@ -1138,7 +1139,7 @@ Planetary decoder & $\mathbf{z} \in \mathbb{R}^{768}$ & $\widehat{\mathbf{P}} \i
 Chromatic factor decoder & $[\mathbf{h}_j,\, \mathbf{c}_j,\, \mathbf{z}] \in \mathbb{R}^{2304}$ & $\widehat{\boldsymbol{\epsilon}}_j \in \mathbb{R}^{500}$ & Initial projection ($2304 \to 600$) plus three residual MLP blocks of width $600$ with \textit{MC Dropout} ($p = 0.40$); log-scale output enforcing $\widehat{\boldsymbol{\epsilon}}_{j,n} > 0$ (\autoref{app:multivisit_training}). \\[4pt]
 Offset decoder & $[\mathbf{h}_j,\, \mathbf{c}_j,\, \mathbf{z}] \in \mathbb{R}^{2304},\, \mathbf{s}_j \in \mathbb{R}^{9}$ & $\widehat{b}_j \in \mathbb{R}$ & Two-hidden-layer MLP ($2313 \to 256 \to 256 \to 1$, \texttt{SiLU}, \texttt{LayerNorm}, \textit{MC Dropout} $p = 0.40$) plus a direct linear term over the nine observable per-visit level statistics $\mathbf{s}_j$ (\autoref{app:multivisit_training}). \\
 \hline
-\end{tabularx}
+\end{tabular}
 \tablecomments{Dimensions use $d = 768$, $H = 6$ heads of dimension $d_h = 128$, $M = 500$ output bins, and $27.2 \times 10^6$ trainable parameters.}
 \end{table*}
 
