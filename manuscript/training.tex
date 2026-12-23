@@ -1,0 +1,31 @@
+\begin{table}[tbp]
+\centering
+\small
+\caption{\GENNIE Training Data and Optimization Setup}
+\label{tab:training_hyperparams}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.31\columnwidth}>{\raggedright\arraybackslash}X@{}}
+\hline\hline
+Setting & Specification \\
+\hline
+Planetary library & $20{,}160$ molecular spectra and $2{,}015$ airless controls ($10\%$ of campaigns) \\[3pt]
+%
+Stellar library & \texttt{SPHINX~II} bank expanded from $44{,}930$ to $55{,}360$ rows by oversampling infrared-compensated spot--facula pairs \\[3pt]
+%
+Campaigns & $360{,}000$ campaigns/epoch ($90{,}000$ at $J=1$; $135{,}000$ at $J=2$; $135{,}000$ at $J=4$; $75\%$ variable / $25\%$ persistent for $J \ge 2$) \\[3pt]
+%
+Input resolutions & $N \in \{25, 50, 100, 300, 500\}$ native bins \\[3pt]
+%
+Training budget & $25$ epochs ($900{,}000$ spectra/epoch; $22.5 \times 10^6$ spectra total) \\[3pt]
+%
+Model size & $27.2 \times 10^6$ trainable parameters \\[3pt]
+%
+Optimizer & \texttt{AdamW} \citep{loshchilov2019}, batch size $128$, gradient-norm clipping at $1.0$ \\[3pt]
+%
+Learning rates & $1.5 \times 10^{-4}$ (intra-visit encoder); $3.0 \times 10^{-4}$ (multi-visit fusion and decoders); $2$-epoch linear warmup followed by cosine decay \\[3pt]
+%
+Loss weights & $w_P = 1.0$, $w_\epsilon = 2.0$, $w_b = 1.0$, $w_{\mathrm{rel}} = 0.5$, $w_{\mathrm{obs}} = 1.0$, $w_{\mathrm{cov}} = 0.002$ \\[3pt]
+%
+Hardware & Single desktop GPU (NVIDIA RTX 4060 Ti), $\approx 7.7\;\mathrm{h}$\\
+\hline
+\end{tabularx}
+\end{table}

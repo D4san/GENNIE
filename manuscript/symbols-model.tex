@@ -1,0 +1,49 @@
+    \begin{table}[t!]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{3.5pt}
+    \renewcommand{\arraystretch}{0.92}
+    \caption{Physical Model Symbols and Notation\footnote{For brevity, \texttt{flam} $\equiv 1\;\mathrm{W\,m^{-2}\,nm^{-1}}$, and transit depths are dimensionless fractions reported in $\mathrm{ppm} \equiv 10^{-6}$.}.}
+    \label{tab:symbols}
+    \begin{tabular}{lp{0.74\columnwidth}}
+    \hline
+    \hline
+    Symbol & Description [units]\\
+    \hline
+    \multicolumn{2}{l}{\textit{Planetary parameters}} \\
+    $D_\mathrm{ref}$ & Reference transit depth (catalog or literature baseline scale) [ppm] \\
+    $T_{14}$ & Total transit duration [min] \\
+    $b_\mathrm{imp}$ & Transit impact parameter [--] \\
+    $R_0$ & Nominal (average) planetary radius [$R_\oplus$] \\
+    $D_0$ & Nominal geometric transit depth of an opaque core of radius $R_0$, $(R_0/R_\star)^2$, used in the \twod $\epsilon_\lambda$ derivation [ppm] \\
+    %---------------------------------
+    \hline
+    \multicolumn{2}{l}{\textit{\Twod contamination model}} \\
+    $R_\star$ & Stellar radius [$R_\odot$] \\
+    $A_{\star}$ & \twod projected stellar area [m$^2$]\\
+    $I_{\star,\lambda}(x,y)$ & \twod projected intensity map at point $(x,y)$ [\texttt{flam} sr$^{-1}$]\\
+    $F_{\star,\lambda}$ & Disk-integrated out-of-transit intensity, $\iint_{A_\star} I_{\star,\lambda}\,dA$ [W sr$^{-1}$ nm$^{-1}$] \\
+    $\overline{I}_{\star,\lambda}$ & Averaged out of transit stellar intensity [\texttt{flam} sr$^{-1}$] \\
+    $\overline{I}_{\mathrm{trans},\lambda}$ & Mean stellar intensity occulted by the opaque core [\texttt{flam} sr$^{-1}$] \\
+    $\overline{I}_{\mathrm{ring},\lambda}$ & Attenuation-weighted mean intensity across the atmospheric ring [\texttt{flam} sr$^{-1}$] \\
+    $D_\lambda$ & Fractional flux drop due to an object with slant optical depth $\tau_\lambda(x,y)$ in front of the star [ppm] \\
+    $\tau_\lambda$ & Slant optical depth at wavelength $\lambda$ [--]\\
+    $D_{\mathrm{ECL},\lambda}$ & $D_\lambda$ computed for an opaque core of radius $R_0$ [ppm]\\
+    $f_\lambda$ & Chromatic contamination factor uncorrected for limb-darkening-induced chromatic slope [--]\\
+    $\epsilon_\lambda$ & Chromatic contamination factor [--]\\
+    $R_{\mathrm{eff}}(\lambda)$ & Planetary effective radius at wavelength $\lambda$ [$R_\oplus$]\\
+    $D_{\mathrm{atm}}(\lambda)$ & Geometric transit depth including atmosphere, $(R_{\mathrm{eff}}(\lambda)/R_\star)^2$ [ppm] \\
+    %---------------------------------
+    \hline
+    \multicolumn{2}{l}{\textit{Physical forward model}} \\
+    $P(\lambda)$ & Clean planetary transmission spectrum [ppm]\\
+    $\epsilon^{(j)}(\lambda)$ & Chromatic contamination factor at visit $j$ [--]\\
+    $\mathcal{B}_{k}[\cdot;\boldsymbol{\beta}_j]$ & Integration operator over the width of bin $k$ [--]\\
+    $\boldsymbol{\beta}_j$ & Vector of parameters of the integration operator including location, width and number of bins [--]\\
+    $\mathbf{y}_j$ ($y_{j,k}$) & Transit depth vector of visit $j$ (observed transit depth in visit $j$ and native bin $k$) [ppm]\\
+    $b_j$ & Additive baseline shift in visit $j$ [ppm] \\
+    $\boldsymbol{\eta}_j,\,\mathbb{\Sigma}_j$ & Instrumental noise vector [ppm] and covariance matrix [ppm$^2$] of visit $j$ \\
+    \hline
+    \hline
+    \end{tabular}
+    \end{table}

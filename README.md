@@ -12,6 +12,9 @@ GENNIE uses a pretrained attention network to estimate stellar contamination and
 | Try the frozen model on four visits of TRAPPIST-1e | [Quickstart notebook](notebooks/01_quickstart_trappist1e.ipynb) |
 | Repeat the JWST inference for all four planets | [JWST results notebook](notebooks/02_jwst_trappist1_science_results.ipynb) |
 | Find a manuscript figure or its archived plot data | [Figure index](paper_figures/README.md) |
+| Read or compile the manuscript source | [LaTeX manuscript](manuscript/manuscript-v1.tex) |
+
+The `manuscript/` directory keeps the AASTeX source, bibliography, and figure files at one level for AAS submission. To compile locally, run `latexmk -pdf -outdir=../outputs/manuscript manuscript-v1.tex` from that directory.
 
 ## Install and run
 
