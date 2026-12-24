@@ -58,7 +58,11 @@ DEFAULT_MODEL_CONFIG: dict[str, Any] = {
 
 
 class _ResidualDecoderBlock(nn.Module):
-    """Pre-LayerNorm residual MLP block: ``x + Dropout(SiLU(Linear(LayerNorm(x))))``."""
+    """Refine a hidden vector in the planetary and stellar-factor decoders.
+
+    The block preserves the input shape. It adds a learned update to the input
+    through a skip connection: ``x + Dropout(SiLU(Linear(LayerNorm(x))))``.
+    """
 
     def __init__(self, dim: int, dropout: float) -> None:
         super().__init__()
@@ -118,6 +122,11 @@ def build_decoder_mlp(
 
 class CosineVisitEncoderLayer(nn.Module):
     """SwinV2-style inter-visit Transformer block with bounded cosine attention.
+
+    Each token represents an entire visit rather than an individual wavelength
+    bin. The layer maps visit embeddings of shape (B, J, d_model) to contextual
+    embeddings of the same shape. A visit mask can mark padding, and attention
+    weights can be returned for inspection.
 
     Combines L2-normalized queries and keys with bounded per-head temperature
     ``tau in (1, tau_max)``, learnable diagonal self-bias, stochastic DropKey
@@ -298,6 +307,17 @@ class CosineVisitEncoderLayer(nn.Module):
 
 class GENNIENet(nn.Module):
     """GENNIE hierarchical attention network for multi-visit decontamination.
+
+    First, spectral attention contextualizes the bins within each visit. Mean
+    pooling gives one embedding per visit, which is fused with the catalog
+    depth and its uncertainty. Inter-visit attention then builds contextual
+    visit embeddings and a shared campaign summary. The planetary decoder
+    uses the shared summary. The stellar-factor and offset decoders also use
+    the local and contextual embeddings for each visit.
+
+    B is the batch size, J the number of visits, and N the number of observed
+    bins. The frozen model uses two layers and six heads at each attention
+    stage, embedding width 768, and 500 internal wavelength bins.
 
     Parameters match the published checkpoint state_dict exactly (130 tensors,
     27,154,571 trainable parameters in the default configuration).
@@ -493,7 +513,12 @@ class GENNIENet(nn.Module):
         u_ref_col: torch.Tensor,
         visit_mask: torch.Tensor | None = None,
     ) -> torch.Tensor:
-        """Compute 9 observable per-visit level statistics for the offset head."""
+        """Build nine auxiliary features per visit for the offset decoder.
+
+        The features include six summaries of the observed relative depths,
+        two means of standardized model predictions (planetary depth and
+        stellar factor), and the encoded catalog depth uncertainty.
+        """
         bsz, j_visits, n_bins, _ = x.shape
         r_norm = x[..., 2]  # (B, J, N)
         n1 = max(1, n_bins // 3)

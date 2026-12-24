@@ -102,7 +102,7 @@ For multiple visits, GENNIE combines the corrected spectra using inverse-varianc
 | [model-parameters/](model-parameters/README.md) | Frozen model and download instructions. |
 | [data/](data/README.md) | Published observations and four corrected spectra. |
 | [paper_figures/](paper_figures/README.md) | Manuscript figures and available plot data. |
-| [src/gennie/](src/gennie/) | Inference, network architecture, data loading and plotting code. |
+| [src/gennie/](src/gennie/README.md) | Source guide for inference, network architecture, data loading and plotting. |
 | [manuscript/](manuscript/GENNIE-ApJS-manuscript.pdf) | Manuscript PDF. |
 
 Start with [inference.py](src/gennie/inference.py) to follow the calculation and [architecture.py](src/gennie/architecture.py) to inspect the network. The synthetic training pipeline, full benchmark regeneration, standalone $\epsilon$-ECLIPSE simulator and POSEIDON retrieval workflow are outside this release.
@@ -112,4 +112,3 @@ The [MIT license](LICENSE) applies to the code. See the [observation inventory](
 ## AI Disclosure
 
 In developing this repository, the authors used OpenAI Codex and Google Gemini to assist with testing and debugging data-analysis code, automating large-scale scripts. The authors reviewed and verified all material prepared with these tools, checking the code, figures, and references against primary sources. The scientific ideas, project conception, methodology, architectural and design decisions, experimental design, and interpretations remain the authors' own original contributions. No AI tool is credited with authorship, and the authors take full responsibility for the accuracy and final content of this repository.
-

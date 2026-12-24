@@ -30,7 +30,12 @@ PLANET_RADII_EARTH_DEFAULT: tuple[float, ...] = (
 
 
 class PlanetParameters(NamedTuple):
-    """Published central values and 1-sigma uncertainties from Agol et al. (2021)."""
+    """Catalog properties for one TRAPPIST-1 planet from Agol et al. (2021).
+
+    GENNIE inference uses ``d_ref_ppm``, the reference transit depth, and
+    ``sigma_d_ref_ppm``, its one-sigma uncertainty. The other fields record
+    the orbital and physical parameters for the observational analysis.
+    """
 
     period_days: float
     radius_earth: float

@@ -13,6 +13,10 @@ GENNIE_ROOT: Path = Path(__file__).resolve().parents[2]
 class DataPaths:
     """Resolved locations for model weights, observations, figures, and outputs.
 
+    The module-level ``DEFAULT_PATHS`` serves the data loaders, model loader,
+    and notebooks. By default it resolves paths relative to the repository
+    root. Callers can supply explicit root, data, model, or output paths.
+
     Environment variables override defaults without editing source code:
       - ``GENNIE_DATA_DIR``: root directory containing ``observations/`` and
         ``decontaminated_spectra/``.

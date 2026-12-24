@@ -30,10 +30,14 @@ from .paths import DEFAULT_PATHS
 class DecontaminationResult:
     """Structured output returned by :func:`decontaminate_campaign`.
 
-    All transit depths and uncertainties are expressed in ppm; chromatic
-    contamination factors are dimensionless. ``c_ppm`` is the primary science
-    product on native observational bins, while ``p_hat_500_ppm`` is an
-    auxiliary diagnostic reconstruction.
+    Use ``c_ppm`` for each corrected visit and ``c_combined_ppm`` together
+    with ``sigma_c_combined_tot_ppm`` for the combined corrected spectrum.
+    The ``export_poseidon_dat`` method writes that combined spectrum to disk.
+    The auxiliary reconstruction ``p_hat_500_ppm`` helps project the
+    stellar factor to the observed bins and is available for diagnostics.
+
+    Depths, offsets and their uncertainties are in ppm. Stellar factors and
+    their uncertainties are dimensionless. All uncertainties are marginal.
 
     J is the number of visits and N the number of observed bins. Wavelengths
     are in micrometers. Per-visit spectra have shape (J, N); combined spectra
