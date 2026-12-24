@@ -9,7 +9,7 @@
 GENNIE uses a pretrained attention network to estimate stellar contamination and visit-level offsets in transmission spectroscopy. GENIE is the advanced successor to the [*General Denoising AutoEncoder* (G-DAE)](https://github.com/D4san/gdaespec) (pronnounced *JEH-dye*) and together they form a *squad* of models fighting against the *phantom menace* of transmission spectroscopy: stellar contamination. 
 
 <div align="center">
-  <img src="gallery/GENNIE-Concept.webp" alt="GENNIE Concept" width="520"/>
+  <img src="gallery/GENNIE-Logo-Original.webp" alt="GENNIE Concept" width="520"/>
 </div>
 
 The contents of this repository are presently focused on training data for transmission spectra gathered by JWST NIRSpec PRISM over 0.6–5.3 µm. In particular, the frozen model and data here are intended for the JWST analysis of TRAPPIST-1 b, c, d, and e.
