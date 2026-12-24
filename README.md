@@ -6,6 +6,10 @@
 
 **General Exoplanet Neural Network for Inhomogeneity Extraction**
 
+<div align="center">
+  <img src="gallery/GENNIE-Concept.webp" alt="GENNIE Concept" width="520"/>
+</div>
+
 GENNIE uses a pretrained attention network to estimate stellar contamination and visit-level offsets in JWST/NIRSpec PRISM transmission spectra over 0.6–5.3 µm. This repository accompanies the manuscript and provides the code, frozen model and data for its JWST analysis of TRAPPIST-1 b, c, d and e.
 
 ## Manuscript and citation
@@ -13,6 +17,7 @@ GENNIE uses a pretrained attention network to estimate stellar contamination and
 > **Duque-Castaño, D. S., Zuluaga, J. I., & Flor-Torres, L. (2026).** *Revisiting the Transmission Spectra of TRAPPIST-1 Planets: Removing Bidimensional Stellar Contamination via Attention-based Deep Learning Networks.* [Manuscript PDF](manuscript/GENNIE-ApJS-manuscript.pdf)
 
 If you use GENNIE or its corrected spectra in your research, cite the manuscript and the software version you used. The software citation is in [`CITATION.cff`](CITATION.cff).
+
 
 <details>
 <summary>Manuscript BibTeX</summary>
@@ -112,3 +117,9 @@ The [MIT license](LICENSE) applies to the code. See the [observation inventory](
 ## AI Disclosure
 
 In developing this repository, the authors used OpenAI Codex and Google Gemini to assist with testing and debugging data-analysis code, automating large-scale scripts. The authors reviewed and verified all material prepared with these tools, checking the code, figures, and references against primary sources. The scientific ideas, project conception, methodology, architectural and design decisions, experimental design, and interpretations remain the authors' own original contributions. No AI tool is credited with authorship, and the authors take full responsibility for the accuracy and final content of this repository.
+
+## License
+
+This repository is released under the [MIT License](LICENSE).
+
+Copyright (C) 2026-present Duque-Castaño, Zuluaga, and Flor-Torres.
