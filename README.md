@@ -16,7 +16,7 @@ The contents of this repository are presently focused on training data for trans
 
 ## Manuscript and citation
 
-> **Duque-Castaño, D. S., Zuluaga, J. I., & Flor-Torres, L. (2026).** *Revisiting the Transmission Spectra of TRAPPIST-1 Planets: Removing Bidimensional Stellar Contamination via Attention-based Deep Learning Networks.* [Manuscript PDF](manuscript/GENNIE-ApJS-manuscript.pdf)
+> **Duque-Castaño, D. S., Zuluaga, J. I., & Flor-Torres, L. (2027).** *Revisiting the Transmission Spectra of TRAPPIST-1 Planets: Removing Bidimensional Stellar Contamination via Attention-based Deep Learning Networks.* [Manuscript PDF](manuscript/GENNIE-ApJS-manuscript.pdf)
 
 If you use GENNIE or its corrected spectra in your research, cite the manuscript and the software version you used. The software citation is in [`CITATION.cff`](CITATION.cff).
 
@@ -29,7 +29,7 @@ If you use GENNIE or its corrected spectra in your research, cite the manuscript
   author = {Duque-Casta{\~n}o, David S. and Zuluaga, Jorge I. and Flor-Torres, Lauren},
   title  = {Revisiting the Transmission Spectra of {TRAPPIST-1} Planets:
             Removing Bidimensional Stellar Contamination via Attention-based Deep Learning Networks},
-  year   = {2026},
+  year   = {2027},
   note   = {Manuscript}
 }
 ```
