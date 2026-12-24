@@ -8,7 +8,6 @@
 
 GENNIE uses a pretrained attention network to estimate stellar contamination and visit-level offsets in transmission spectroscopy. GENIE is the advanced successor to the [*General Denoising AutoEncoder* (G-DAE)](https://github.com/D4san/gdaespec) (pronnounced *JEH-dye*) and together they form a *squad* of models fighting against the *phantom menace* of transmission spectroscopy: stellar contamination. 
 
-
 <div align="center">
   <img src="gallery/GENNIE-Concept.webp" alt="GENNIE Concept" width="520"/>
 </div>
@@ -101,6 +100,18 @@ C_{j,k} = \frac{y_{j,k} - \widehat b_j}{\widehat\varepsilon_{\mathrm{eff},j,k}}.
 $$
 
 For multiple visits, GENNIE combines the corrected spectra using inverse-variance weights. Use the corrected spectrum $C$ for atmospheric retrieval. The 500-bin planetary reconstruction is a model diagnostic. The reported uncertainties are marginal per bin and do not provide inter-bin covariance. The raw and corrected spectra use the same observations, so include only one in a given likelihood.
+
+In the block diagram below we show the general architecture of GENNIE. For details please read the [companion manuscript](manuscript/GENNIE-ApJS-manuscript.pdf).
+
+<div align="center">
+  <img src="gallery/gennie_architecture.webp" alt="GENNIE architecture" width="800"/>
+</div>
+
+In the plots below we can see GENNIE in action. The figure shows a TRAPPIST-1e-sized synthetic campaign with 100 wavelength bins and 1, 2, or 4 visits. The top row compares the raw visit spectra $y_{\mathrm{obs}}$ with the corrected depths $C$ and the true planetary spectrum $P_{\mathrm{true}}$. The second row shows the recovered chromatic contamination factors $\widehat{\varepsilon}_{j,\lambda}$. The lower panels compare the combined planetary spectrum with the truth for an atmosphere and for a flat, airless control. Across these cases, the correction brings $\langle z^2\rangle$ close to 1 and recovers the underlying spectral shape. This example corresponds to [Figure 4](paper_figures/fig04_synthetic_examples_combined.pdf) of the [companion manuscript](manuscript/GENNIE-ApJS-manuscript.pdf).
+
+<div align="center">
+  <img src="gallery/synthetic_examples_combined.webp" alt="GENNIE synthetic decontamination examples" width="720"/>
+</div>
 
 ## Repository guide
 
